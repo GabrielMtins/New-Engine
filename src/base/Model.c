@@ -1,6 +1,13 @@
 #include "base/Model.h"
 
 #define Model_GetVerticesByteSize(model) ((model).num_vertices * (model).num_frames * sizeof(ModelVertex))
+#define Header_GetVerticesByteSize(header) ((header).num_vertices * (header).num_frames * sizeof(ModelVertex))
+
+typedef struct ModelVertex {
+	vec3s position;
+	vec3s normal;
+	vec2s uv;
+} ModelVertex;
 
 typedef struct ModelHeader {
 	char magic[4];
@@ -10,7 +17,7 @@ typedef struct ModelHeader {
 } ModelHeader;
 
 static bool Model_HandleLoad(Model *model, ResourcesGL *resources, const char *data, size_t size);
-static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources);
+static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data);
 static bool Model_CheckDataSize(const ModelHeader *header, size_t data_size);
 
 static bool Model_HandleLoad(Model *model, ResourcesGL *resources, const char *data, size_t size) {
@@ -30,24 +37,19 @@ static bool Model_HandleLoad(Model *model, ResourcesGL *resources, const char *d
 	}
 
 	if(!Model_CheckDataSize(&header, size)) {
-		Log_Error("[Model] Data size is not the expected.\n");
+		Log_Error("[Model] Expected %lu KiB but the file has %lu KiB.\n",
+				Header_GetVerticesByteSize(header),
+				size
+				);
 		return false;
 	}
-
-	size_t vertices_bytes = Model_GetVerticesByteSize(*model);
-	model->vertices = malloc(vertices_bytes);
-
-	assert(model->vertices && "[Model] Malloc failed.");
 
 	model->num_vertices = header.num_vertices;
 	model->num_frames = header.num_frames;
 
-	memcpy(
-			model->vertices,
-			data,
-			vertices_bytes
-			);
-	data += vertices_bytes;
+	Model_CreateGLBuffers(model, resources, data);
+
+	data += Model_GetVerticesByteSize(*model);
 
 	model->texture = ResourcesGL_LoadTextureFromMem(resources, data, header.texture_size);
 
@@ -59,7 +61,7 @@ static bool Model_HandleLoad(Model *model, ResourcesGL *resources, const char *d
 	return true;
 }
 
-static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources) {
+static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data) {
 	model->vao = ResourcesGL_GetAvailVAO(resources);
 	model->vbo = ResourcesGL_GetAvailVBO(resources);
 
@@ -77,9 +79,11 @@ static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources) {
 	glBufferData(
 			GL_ARRAY_BUFFER,
 			Model_GetVerticesByteSize(*model),
-			model->vertices,
+			data,
 			GL_STATIC_DRAW
 			);
+
+	glBindVertexArray(0);
 }
 
 bool Model_LoadFromMem(Model *model, ResourcesGL *resources, const char *data, size_t size) {
@@ -87,12 +91,10 @@ bool Model_LoadFromMem(Model *model, ResourcesGL *resources, const char *data, s
 		return false;
 	}
 
-	Model_CreateGLBuffers(model, resources);
-
 	return true;
 }
 
-void Model_DrawFrame(Model *model, size_t frame) {
+void Model_DrawFrame(const Model *model, size_t frame) {
 	glDrawArrays(
 			GL_TRIANGLES,
 			frame * model->num_vertices,
@@ -100,16 +102,10 @@ void Model_DrawFrame(Model *model, size_t frame) {
 			);
 }
 
-void Model_Destroy(Model *model) {
-	if(model->vertices) {
-		free(model->vertices);
-	}
-}
-
 static bool Model_CheckDataSize(const ModelHeader *header, size_t data_size) {
 	size_t expected_size =
 		sizeof(ModelHeader) +
-		header->num_vertices * header->num_frames * sizeof(ModelVertex) +
+		Header_GetVerticesByteSize(*header) +
 		header->texture_size;
 
 	return expected_size == data_size;

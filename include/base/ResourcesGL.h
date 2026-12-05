@@ -26,7 +26,7 @@ GLuint ResourcesGL_GetAvailVBO(ResourcesGL *resources);
 
 GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources);
 
-GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const char *data, size_t size);
+GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const void *data, size_t size);
 
 GLuint ResourcesGL_GetShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src);
 

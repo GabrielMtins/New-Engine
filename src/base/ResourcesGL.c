@@ -58,9 +58,9 @@ GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources) {
 	return resources->textures[resources->num_textures++];
 }
 
-GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const char *data, size_t size) {
+GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const void *data, size_t size) {
 	int w, h;
-	char *rgba_data = stbi_load_from_memory(data, size, &w, &h, NULL, 4);
+	unsigned char *rgba_data = stbi_load_from_memory(data, size, &w, &h, NULL, 4);
 
 	if(!rgba_data) {
 		return 0;
