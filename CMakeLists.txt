@@ -27,6 +27,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 target_include_directories(${PROJECT_NAME} PRIVATE
 	"${PROJECT_SOURCE_DIR}/include/"
 	"${PROJECT_SOURCE_DIR}/glad/include/"
+	"${PROJECT_SOURCE_DIR}/data/"
 	"${PROJECT_SOURCE_DIR}/external/stb/"
 	"${PROJECT_SOURCE_DIR}/external/cglm/include/"
 )

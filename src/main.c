@@ -1,16 +1,16 @@
 #include <stdio.h>
 #include <assert.h>
 
-#include "base/ContextSDL.h"
+#include "engine/Game.h"
 
-static ContextSDL ctx;
+static Game game = {0};
 
 int main(void) {
-	assert(ContextSDL_Init(&ctx));
+	assert(Game_Init(&game));
 
-	printf("size: %zu KB\n", sizeof(ctx) / 1024);
+	printf("size: %zu KB\n", sizeof(game) / 1024);
 
-	ContextSDL_Destroy(&ctx);
+	Game_Destroy(&game);
 
 	return 0;
 }

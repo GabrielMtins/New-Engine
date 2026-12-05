@@ -2,20 +2,14 @@
 #define RESOURCESGL_H
 
 #include "base/Global.h"
+#include "base/Arena.h"
 #include "EngineConfig.h"
 
 typedef struct ResourcesGL {
-	GLuint vaos[RESOURCES_MAX_VAOS];
-	size_t num_vaos;
-
-	GLuint vbos[RESOURCES_MAX_VBOS];
-	size_t num_vbos;
-
-	GLuint textures[RESOURCES_MAX_TEXTURES];
-	size_t num_textures;
-
-	GLuint shaders[RESOURCES_MAX_SHADERS];
-	size_t num_shaders;
+	Arena_Declare(GLuint, vaos, RESOURCES_MAX_VAOS);
+	Arena_Declare(GLuint, vbos, RESOURCES_MAX_VBOS);
+	Arena_Declare(GLuint, textures, RESOURCES_MAX_TEXTURES);
+	Arena_Declare(GLuint, shaders, RESOURCES_MAX_SHADERS);
 } ResourcesGL;
 
 bool ResourcesGL_Init(ResourcesGL *resources);

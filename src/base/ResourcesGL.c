@@ -5,7 +5,7 @@
 static GLuint ResourcesGL_CreateShader(int type, const char *src);
 
 bool ResourcesGL_Init(ResourcesGL *resources) {
-	glGenVertexArrays(RESOURCES_MAX_VAOS, resources->vaos);
+	glGenVertexArrays(RESOURCES_MAX_VAOS, resources->vaos.data);
 
 	if(glGetError() != GL_NO_ERROR) {
 		Log_Error("[ResourcesGL] Failed to create VAOs.\n");
@@ -14,7 +14,7 @@ bool ResourcesGL_Init(ResourcesGL *resources) {
 	
 	Log_Print("[ResourcesGL] Created VAOs.\n");
 
-	glGenBuffers(RESOURCES_MAX_VBOS, resources->vbos);
+	glGenBuffers(RESOURCES_MAX_VBOS, resources->vbos.data);
 
 	if(glGetError() != GL_NO_ERROR) {
 		Log_Error("[ResourcesGL] Failed to create VBOs.\n");
@@ -23,7 +23,7 @@ bool ResourcesGL_Init(ResourcesGL *resources) {
 
 	Log_Print("[ResourcesGL] Created VBOs.\n");
 
-	glGenTextures(RESOURCES_MAX_TEXTURES, resources->textures);
+	glGenTextures(RESOURCES_MAX_TEXTURES, resources->textures.data);
 
 	if(glGetError() != GL_NO_ERROR) {
 		Log_Error("[ResourcesGL] Failed to create textures.\n");
@@ -32,30 +32,25 @@ bool ResourcesGL_Init(ResourcesGL *resources) {
 
 	Log_Print("[ResourcesGL] Created textures.\n");
 
-	resources->num_textures = 0;
-	resources->num_vaos = 0;
-	resources->num_vbos = 0;
-	resources->num_shaders = 0;
-
 	return true;
 }
 
 GLuint ResourcesGL_GetAvailVAO(ResourcesGL *resources) {
-	assert(resources->num_vaos != RESOURCES_MAX_VAOS);
+	assert(!Arena_IsFull(resources->vaos));
 
-	return resources->vaos[resources->num_vaos++];
+	return Arena_PushUnitialized(resources->vaos);
 }
 
 GLuint ResourcesGL_GetAvailVBO(ResourcesGL *resources) {
-	assert(resources->num_vbos != RESOURCES_MAX_VBOS);
+	assert(!Arena_IsFull(resources->vbos));
 
-	return resources->vbos[resources->num_vbos++];
+	return Arena_PushUnitialized(resources->vbos);
 }
 
 GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources) {
-	assert(resources->num_textures != RESOURCES_MAX_TEXTURES);
+	assert(!Arena_IsFull(resources->textures));
 
-	return resources->textures[resources->num_textures++];
+	return Arena_PushUnitialized(resources->textures);
 }
 
 GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const void *data, size_t size) {
@@ -94,16 +89,17 @@ GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const void *data, 
 }
 
 GLuint ResourcesGL_GetShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src) {
-	assert(resources->num_shaders != RESOURCES_MAX_SHADERS);
+	assert(!Arena_IsFull(resources->shaders));
 
 	GLuint vertex = ResourcesGL_CreateShader(GL_VERTEX_SHADER, vertex_src);
 	GLuint fragment = ResourcesGL_CreateShader(GL_FRAGMENT_SHADER, frag_src);
 
-	assert(vertex != 0 && fragment != 0);
+	assert(vertex && "[ResourcesGL] Failed to compile vertex shader");
+	assert(fragment && "[ResourcesGL] Failed to compile fragment shader");
 
 	GLuint program = glCreateProgram();
 
-	assert(program != 0 && "[ResourcesGL] Failed to create program.");
+	assert(program && "[ResourcesGL] Failed to create program.");
 
 	int success;
 
@@ -119,16 +115,18 @@ GLuint ResourcesGL_GetShaderProgram(ResourcesGL *resources, const char *vertex_s
 		abort();
 	}
 
-	return (resources->shaders[resources->num_shaders++] = program);
+	return Arena_Push(resources->shaders, program);
 }
 
 void ResourcesGL_Destroy(ResourcesGL *resources) {
-	glDeleteVertexArrays(RESOURCES_MAX_VAOS, resources->vaos);
-	glDeleteBuffers(RESOURCES_MAX_VBOS, resources->vbos);
-	glDeleteTextures(RESOURCES_MAX_TEXTURES, resources->textures);
+	glDeleteVertexArrays(Arena_MaxSize(resources->vaos), resources->vaos.data);
+	glDeleteBuffers(Arena_MaxSize(resources->vbos), resources->vbos.data);
+	glDeleteTextures(Arena_MaxSize(resources->textures), resources->textures.data);
 
-	for(size_t i = 0; i < resources->num_shaders; i++) {
-		glDeleteProgram(resources->shaders[i]);
+	GLuint *program;
+
+	Arena_ForEach(program, resources->shaders) {
+		glDeleteProgram(*program);
 	}
 }
 
