@@ -3,7 +3,11 @@
 
 #include <SDL3/SDL.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <glad/glad.h>
+#include <assert.h>
+
+#include <cglm/struct.h>
 
 #define Log_Print(...) fprintf(stdout, __VA_ARGS__)
 #define Log_Error(...) fprintf(stderr, __VA_ARGS__)

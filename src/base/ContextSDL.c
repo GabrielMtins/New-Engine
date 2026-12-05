@@ -41,10 +41,13 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 
 	Log_Print("[ContextSDL] Loaded OpenGL functions.\n");
 
+	assert(ResourcesGL_Init(&ctx->resources));
+
 	return true;
 }
 
 void ContextSDL_Destroy(ContextSDL *ctx) {
+	ResourcesGL_Destroy(&ctx->resources);
 	SDL_GL_DestroyContext(ctx->gl);
 	SDL_DestroyWindow(ctx->window);
 
