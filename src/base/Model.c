@@ -94,7 +94,11 @@ bool Model_LoadFromMem(Model *model, ResourcesGL *resources, const char *data, s
 	return true;
 }
 
-void Model_DrawFrame(const Model *model, size_t frame) {
+void Model_BindTexture(const Model *model) {
+	glBindTexture(GL_TEXTURE_2D, model->texture);
+}
+
+void Model_DrawFrame(const Model *model, index_t frame) {
 	glDrawArrays(
 			GL_TRIANGLES,
 			frame * model->num_vertices,

@@ -17,7 +17,7 @@
 #define Arena_PushUnitialized(arena) ((arena).data[(arena).len++])
 #define Arena_Clear(arena) ((arena).len = 0)
 
-#define Arena_GetIndex(arena, index) ((arena).data[index])
+#define Arena_Get(arena, index) ((arena).data[index])
 
 #define Arena_ForEach(ptr, arena) \
 	for(ptr = &Arena_Front(arena); ptr < &Arena_Front(arena) + (arena).len; ptr++) 

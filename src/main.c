@@ -8,7 +8,7 @@ static Game game = {0};
 int main(void) {
 	assert(Game_Init(&game));
 
-	printf("size: %zu KB\n", sizeof(game) / 1024);
+	Game_Run(&game);
 
 	Game_Destroy(&game);
 

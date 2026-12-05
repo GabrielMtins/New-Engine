@@ -9,12 +9,14 @@ typedef struct Model {
 	GLuint vbo;
 	GLuint texture;
 
-	size_t num_vertices;
-	size_t num_frames;
+	index_t num_vertices;
+	index_t num_frames;
 } Model;
 
 bool Model_LoadFromMem(Model *model, ResourcesGL *resources, const char *data, size_t size);
 
-void Model_DrawFrame(const Model *model, size_t frame);
+void Model_BindTexture(const Model *model);
+
+void Model_DrawFrame(const Model *model, index_t frame);
 
 #endif

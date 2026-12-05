@@ -9,7 +9,7 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 	Log_Print("[ContextSDL] Initialized SDL successfully!\n");
 
 	ctx->window = SDL_CreateWindow(
-			"Game",
+			WINDOW_NAME,
 			800, 600,
 			SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
 			);

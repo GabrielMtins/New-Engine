@@ -7,6 +7,8 @@
 #include <glad/glad.h>
 #include <assert.h>
 
+typedef uint32_t index_t;
+
 #include <cglm/struct.h>
 
 #define Log_Print(...) fprintf(stdout, __VA_ARGS__)

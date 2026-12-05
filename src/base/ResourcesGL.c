@@ -94,12 +94,21 @@ GLuint ResourcesGL_GetShaderProgram(ResourcesGL *resources, const char *vertex_s
 	GLuint vertex = ResourcesGL_CreateShader(GL_VERTEX_SHADER, vertex_src);
 	GLuint fragment = ResourcesGL_CreateShader(GL_FRAGMENT_SHADER, frag_src);
 
-	assert(vertex && "[ResourcesGL] Failed to compile vertex shader");
-	assert(fragment && "[ResourcesGL] Failed to compile fragment shader");
+	if(!vertex) {
+		Log_Error("[ResourcesGL] Failed to compile vertex shader.\n");
+		return 0;
+	}
+
+	if(!fragment) {
+		Log_Error("[ResourcesGL] Failed to compile fragment shader.\n");
+		return 0;
+	}
 
 	GLuint program = glCreateProgram();
 
-	assert(program && "[ResourcesGL] Failed to create program.");
+	if(!program) {
+		return 0;
+	}
 
 	int success;
 
@@ -112,7 +121,8 @@ GLuint ResourcesGL_GetShaderProgram(ResourcesGL *resources, const char *vertex_s
 		char info[512];
 		glGetProgramInfoLog(program, sizeof(info), NULL, info);
 		Log_Error("[ResourcesGL] Failed to link shader:\n%s\n", info);
-		abort();
+
+		return 0;
 	}
 
 	return Arena_Push(resources->shaders, program);

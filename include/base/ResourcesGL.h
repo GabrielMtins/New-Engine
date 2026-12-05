@@ -3,7 +3,7 @@
 
 #include "base/Global.h"
 #include "base/Arena.h"
-#include "config/EngineConfig.h"
+#include "EngineConfig.h"
 
 typedef struct ResourcesGL {
 	Arena_Declare(GLuint, vaos, RESOURCES_MAX_VAOS);

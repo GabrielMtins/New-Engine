@@ -7,9 +7,15 @@
 typedef struct Game {
 	ContextSDL ctx;
 	Renderer renderer;
+
+	bool quit;
 } Game;
 
 bool Game_Init(Game *game);
+
+void Game_Loop(Game *game);
+
+void Game_Run(Game *game);
 
 void Game_Destroy(Game *game);
 
