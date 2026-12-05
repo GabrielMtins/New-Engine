@@ -81,6 +81,8 @@ GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const void *data, 
 			rgba_data
 			);
 
+	glGenerateMipmap(GL_TEXTURE_2D);
+
 	glBindTexture(GL_TEXTURE_2D, 0);
 
 	stbi_image_free(rgba_data);

@@ -7,11 +7,11 @@
 #include <glad/glad.h>
 #include <assert.h>
 
-typedef uint32_t index_t;
-
 #include <cglm/struct.h>
 
 #define Log_Print(...) fprintf(stdout, __VA_ARGS__)
 #define Log_Error(...) fprintf(stderr, __VA_ARGS__)
+
+typedef uint32_t index_t;
 
 #endif

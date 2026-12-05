@@ -67,21 +67,20 @@ static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const ch
 
 	glBindVertexArray(model->vao);
 
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(ModelVertex), (void *) offsetof(ModelVertex, position));
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(ModelVertex), (void *) offsetof(ModelVertex, normal));
-	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(ModelVertex), (void *) offsetof(ModelVertex, uv));
-	glEnableVertexAttribArray(2);
-
 	glBindBuffer(GL_ARRAY_BUFFER, model->vbo);
-
 	glBufferData(
 			GL_ARRAY_BUFFER,
 			Model_GetVerticesByteSize(*model),
 			data,
 			GL_STATIC_DRAW
 			);
+
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(ModelVertex), (void *) offsetof(ModelVertex, position));
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(ModelVertex), (void *) offsetof(ModelVertex, normal));
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(ModelVertex), (void *) offsetof(ModelVertex, uv));
+	glEnableVertexAttribArray(2);
 
 	glBindVertexArray(0);
 }
@@ -99,6 +98,7 @@ void Model_BindTexture(const Model *model) {
 }
 
 void Model_DrawFrame(const Model *model, index_t frame) {
+	glBindVertexArray(model->vao);
 	glDrawArrays(
 			GL_TRIANGLES,
 			frame * model->num_vertices,

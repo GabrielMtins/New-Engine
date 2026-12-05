@@ -43,6 +43,8 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 
 	assert(ResourcesGL_Init(&ctx->resources));
 
+	glEnable(GL_DEPTH_TEST);
+
 	return true;
 }
 

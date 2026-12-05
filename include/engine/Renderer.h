@@ -8,11 +8,11 @@
 typedef struct BaseShaderConfig {
 	GLuint id;
 
-	GLuint u_model;
-	GLuint u_view;
-	GLuint u_projection;
+	int u_model;
+	int u_view;
+	int u_projection;
 
-	GLuint u_diffuse;
+	int u_diffuse;
 } BaseShaderConfig;
 
 typedef struct Renderer {
