@@ -1,4 +1,5 @@
 #include "base/Model.h"
+#include "base/Filesystem.h"
 
 #define Model_GetVerticesByteSize(model) ((model).num_vertices * (model).num_frames * sizeof(ModelVertex))
 #define Header_GetVerticesByteSize(header) ((header).num_vertices * (header).num_frames * sizeof(ModelVertex))
@@ -16,50 +17,7 @@ typedef struct ModelHeader {
 	uint32_t texture_size;
 } ModelHeader;
 
-static bool Model_HandleLoad(Model *model, ResourcesGL *resources, const char *data, size_t size);
 static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data);
-static bool Model_CheckDataSize(const ModelHeader *header, size_t data_size);
-
-static bool Model_HandleLoad(Model *model, ResourcesGL *resources, const char *data, size_t size) {
-	if(size < sizeof(ModelHeader)) {
-		Log_Error("[Model] Data is too small.\n");
-		return false;
-	}
-
-	ModelHeader header;
-
-	memcpy(&header, data, sizeof(header));
-	data += sizeof(header);
-
-	if(memcmp(header.magic, "nmdl", 4) != 0) {
-		Log_Error("[Model] File is not a valid .mdl.\n");
-		return false;
-	}
-
-	if(!Model_CheckDataSize(&header, size)) {
-		Log_Error("[Model] Expected %lu KiB but the file has %lu KiB.\n",
-				Header_GetVerticesByteSize(header),
-				size
-				);
-		return false;
-	}
-
-	model->num_vertices = header.num_vertices;
-	model->num_frames = header.num_frames;
-
-	Model_CreateGLBuffers(model, resources, data);
-
-	data += Model_GetVerticesByteSize(*model);
-
-	model->texture = ResourcesGL_LoadTextureFromMem(resources, data, header.texture_size);
-
-	if(model->texture == 0) {
-		Log_Error("[Model] Failed to load texture.\n");
-		return false;
-	}
-
-	return true;
-}
 
 static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data) {
 	model->vao = ResourcesGL_GetAvailVAO(resources);
@@ -85,10 +43,46 @@ static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const ch
 	glBindVertexArray(0);
 }
 
-bool Model_LoadFromMem(Model *model, ResourcesGL *resources, const char *data, size_t size) {
-	if(!Model_HandleLoad(model, resources, data, size)) {
+bool Model_Load(Model *model, ResourcesGL *resources, const char *filename) {
+	FSFile *file;
+
+	file = FS_OpenFile(filename);
+
+	if(file == NULL) {
+		Log_Error("[Model] Failed to open file: %s\n", filename);
 		return false;
 	}
+
+	ModelHeader header;
+
+	FSFile_Read(file, &header, sizeof(header), 1);
+
+	if(memcmp(header.magic, "nmdl", 4) != 0) {
+		Log_Error("[Model] File is not a valid .mdl.\n");
+		FS_CloseFile(file);
+		return false;
+	}
+
+	model->num_vertices = header.num_vertices;
+	model->num_frames = header.num_frames;
+
+	void *vertices_data = malloc(Model_GetVerticesByteSize(*model));
+	FSFile_Read(file, vertices_data, Model_GetVerticesByteSize(*model), 1);
+	Model_CreateGLBuffers(model, resources, vertices_data);
+	free(vertices_data);
+
+	void *texture_data = malloc(header.texture_size);
+	FSFile_Read(file, texture_data, header.texture_size, 1);
+	model->texture = ResourcesGL_LoadTextureFromMem(resources, texture_data, header.texture_size);
+	free(texture_data);
+
+	if(model->texture == 0) {
+		Log_Error("[Model] Failed to load texture.\n");
+		FS_CloseFile(file);
+		return false;
+	}
+
+	FS_CloseFile(file);
 
 	return true;
 }
@@ -104,13 +98,4 @@ void Model_DrawFrame(const Model *model, index_t frame) {
 			frame * model->num_vertices,
 			model->num_vertices
 			);
-}
-
-static bool Model_CheckDataSize(const ModelHeader *header, size_t data_size) {
-	size_t expected_size =
-		sizeof(ModelHeader) +
-		Header_GetVerticesByteSize(*header) +
-		header->texture_size;
-
-	return expected_size == data_size;
 }

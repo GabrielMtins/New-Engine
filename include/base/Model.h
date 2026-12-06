@@ -13,7 +13,7 @@ typedef struct Model {
 	index_t num_frames;
 } Model;
 
-bool Model_LoadFromMem(Model *model, ResourcesGL *resources, const char *data, size_t size);
+bool Model_Load(Model *model, ResourcesGL *resources, const char *filename);
 
 void Model_BindTexture(const Model *model);
 

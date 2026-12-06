@@ -20,6 +20,7 @@ bool Game_Init(Game *game) {
 
 	game->renderer.view3d = glms_translate(game->renderer.view3d, (vec3s){{0.0f, 0.0f, -2.0f}});
 
+	/*
 	{
 		FILE *file = fopen("cube.mdl", "rb");
 
@@ -33,6 +34,9 @@ bool Game_Init(Game *game) {
 
 		Model_LoadFromMem(&model, &game->ctx.resources, buffer, size);
 	}
+	*/
+
+	Model_Load(&model, &game->ctx.resources, "cube.mdl");
 
 	return true;
 }
