@@ -39,14 +39,7 @@ static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const ch
 	model->vbo = ResourcesGL_GetAvailBO(resources);
 
 	glBindVertexArray(model->vao);
-
 	glBindBuffer(GL_ARRAY_BUFFER, model->vbo);
-	glBufferData(
-			GL_ARRAY_BUFFER,
-			Model_GetVerticesByteSize(*model),
-			data,
-			GL_STATIC_DRAW
-			);
 
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(ModelVertex), (void *) offsetof(ModelVertex, position));
 	glEnableVertexAttribArray(0);
@@ -54,6 +47,13 @@ static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const ch
 	glEnableVertexAttribArray(1);
 	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(ModelVertex), (void *) offsetof(ModelVertex, uv));
 	glEnableVertexAttribArray(2);
+
+	glBufferData(
+			GL_ARRAY_BUFFER,
+			Model_GetVerticesByteSize(*model),
+			data,
+			GL_STATIC_DRAW
+			);
 
 	glBindVertexArray(0);
 }
@@ -99,7 +99,8 @@ bool Model_Load(Model *model, ResourcesGL *resources, const char *filename) {
 	assert(texture_data);
 
 	fs_file_read(file, texture_data, header.texture_size, NULL);
-	model->texture = ResourcesGL_LoadTextureFromMem(resources, texture_data, header.texture_size);
+	model->texture = ResourcesGL_GetAvailTexture(resources);
+	model->texture = ResourcesGL_LoadTextureFromMem(model->texture, texture_data, header.texture_size);
 	free(texture_data);
 
 	if(model->texture == 0) {

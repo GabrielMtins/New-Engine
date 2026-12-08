@@ -29,19 +29,25 @@ typedef struct MapBrushData {
 	Hitbox hitbox;
 } MapBrushData;
 
+typedef struct MapLightmap {
+	ByteVector data;
+	size_t width, height;
+	GLuint texture;
+} MapLightmap;
+
 typedef struct Map {
 	Arena_Declare(MapModelData, model_data, MAP_MAX_MODELS);
 	Arena_Declare(MapBrushData, brush_data, MAP_MAX_BRUSHES);
 	Arena_Declare(vec4s, planes, MAP_MAX_PLANES);
 	Arena_Declare(MapVertex, vertices, MAP_MAX_VERTICES);
 	Arena_Declare(uint32_t, indices, MAP_MAX_INDICES);
-	Arena_Declare(uint8_t, lightmap, MAP_MAX_LIGHTMAP_BYTE_SIZE);
+
+	MapLightmap lightmap;
 
 	GLuint vao;
 	GLuint vbo;
 	GLuint ebo;
-	GLuint lightmap_texture;
-	GLuint map_texture_array; // texture array
+	GLuint textures; // texture array
 } Map;
 
 void Map_Init(Map *map, ResourcesGL *resources);

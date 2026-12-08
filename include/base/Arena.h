@@ -16,7 +16,7 @@
 		size_t len;\
 	} name
 
-#define Arena_Size(arena) ((arena).len)
+#define Arena_ByteSize(arena) (sizeof((arena).data) * (arena).len)
 #define Arena_MaxSize(arena) (sizeof((arena).data) / sizeof((arena).data[0]))
 #define Arena_AvailableSpace(arena) (Arena_MaxSize(arena) - (arena).len)
 #define Arena_IsEmpty(arena) ((arena).len == 0)
@@ -41,8 +41,15 @@
 
 #define Arena_ReadFromFile(file, arena, size) \
 	do { \
+		assert((arena).len + (size) <= Arena_MaxSize(arena)); \
 		fs_file_read(file, (arena).data + (arena).len, (size) * sizeof((arena).data[0]), NULL); \
 		(arena).len += size; \
+	} while(0)
+
+#define Arena_CleanReadFromFile(file, arena, size) \
+	do { \
+		(arena).len = 0; \
+		Arena_ReadFromFile(file, arena, size); \
 	} while(0)
 
 #define Arena_PushZero(arena) \

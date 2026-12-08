@@ -37,7 +37,11 @@ GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources);
 
 size_t ResourcesGL_GetAvailModel(ResourcesGL *resources);
 
-GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const void *data, size_t size);
+bool ResourcesGL_LoadTextureFromMem(GLuint texture, const void *data, size_t size);
+
+void ResourcesGL_SetTextureRGBData(GLuint texture, const void *data, size_t width, size_t height);
+
+void ResourcesGL_SetTextureRGBAData(GLuint texture, const void *data, size_t width, size_t height);
 
 GLuint ResourcesGL_GetShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src);
 

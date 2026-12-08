@@ -13,7 +13,13 @@
 #define Log_Print(...) fprintf(stdout, __VA_ARGS__)
 #define Log_Error(...) fprintf(stderr, __VA_ARGS__)
 
+#define sfree(x) \
+	do { \
+		if(x) free(x); \
+	} while(0)
+
 typedef uint32_t index_t;
+typedef uint8_t * ByteVector;
 
 extern fs *global_fs;
 

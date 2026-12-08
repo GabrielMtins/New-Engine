@@ -7,16 +7,16 @@
 // - add map loader
 // - 2d rendering (something like sdl_renderer but simpler)
 
-int main(void) {
-	Game *game = calloc(1, sizeof(Game));
+static Game game = {0};
 
-	if(!Game_Init(game)) {
+int main(void) {
+	if(!Game_Init(&game)) {
 		return 1;
 	}
 
-	Game_Run(game);
+	Game_Run(&game);
 
-	Game_Destroy(game);
+	Game_Destroy(&game);
 
 	return 0;
 }

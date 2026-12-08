@@ -58,19 +58,49 @@ size_t ResourcesGL_GetAvailModel(ResourcesGL *resources) {
 
 	Arena_PushZero(resources->models);
 
-	return Arena_Size(resources->models) - 1;
+	return resources->models.len - 1;
 }
 
-GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const void *data, size_t size) {
+bool ResourcesGL_LoadTextureFromMem(GLuint texture, const void *data, size_t size) {
 	int w, h;
 	unsigned char *rgba_data = stbi_load_from_memory(data, size, &w, &h, NULL, 4);
 
 	if(!rgba_data) {
-		return 0;
+		return false;
 	}
 
-	GLuint texture = ResourcesGL_GetAvailTexture(resources);
+	ResourcesGL_SetTextureRGBAData(texture, rgba_data, w, h);
 
+	stbi_image_free(rgba_data);
+
+	return true;
+}
+
+void ResourcesGL_SetTextureRGBData(GLuint texture, const void *data, size_t width, size_t height) {
+	glBindTexture(GL_TEXTURE_2D, texture);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	glTexImage2D(
+			GL_TEXTURE_2D,
+			0,
+			GL_RGB,
+			width, height,
+			0,
+			GL_RGB,
+			GL_UNSIGNED_BYTE,
+			data
+			);
+
+	glGenerateMipmap(GL_TEXTURE_2D);
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void ResourcesGL_SetTextureRGBAData(GLuint texture, const void *data, size_t width, size_t height) {
 	glBindTexture(GL_TEXTURE_2D, texture);
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -82,20 +112,16 @@ GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const void *data, 
 			GL_TEXTURE_2D,
 			0,
 			GL_RGBA,
-			w, h,
+			width, height,
 			0,
 			GL_RGBA,
 			GL_UNSIGNED_BYTE,
-			rgba_data
+			data
 			);
 
 	glGenerateMipmap(GL_TEXTURE_2D);
 
 	glBindTexture(GL_TEXTURE_2D, 0);
-
-	stbi_image_free(rgba_data);
-
-	return texture;
 }
 
 GLuint ResourcesGL_GetShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src) {
