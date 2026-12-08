@@ -1,5 +1,4 @@
 #include "base/Model.h"
-#include "base/Filesystem.h"
 
 #define Model_GetVerticesByteSize(model) ((model).num_vertices * (model).num_frames * sizeof(ModelVertex))
 #define Header_GetVerticesByteSize(header) ((header).num_vertices * (header).num_frames * sizeof(ModelVertex))
@@ -17,7 +16,23 @@ typedef struct ModelHeader {
 	uint32_t texture_size;
 } ModelHeader;
 
+static bool Model_CheckFileSize(fs_file *file, ModelHeader *header);
 static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data);
+
+static bool Model_CheckFileSize(fs_file *file, ModelHeader *header) {
+	size_t expected_size = 
+		sizeof(*header) +
+		Header_GetVerticesByteSize(*header) +
+		header->texture_size;
+
+	fs_file_info info;
+
+	if(fs_file_get_info(file, &info) != FS_SUCCESS) {
+		return false;
+	}
+
+	return info.size == expected_size;
+}
 
 static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data) {
 	model->vao = ResourcesGL_GetAvailVAO(resources);
@@ -44,45 +59,56 @@ static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const ch
 }
 
 bool Model_Load(Model *model, ResourcesGL *resources, const char *filename) {
-	FSFile *file;
+	fs_file *file;
 
-	file = FS_OpenFile(filename);
-
-	if(file == NULL) {
+	if(fs_file_open(global_fs, filename, FS_READ, &file) != FS_SUCCESS) {
 		Log_Error("[Model] Failed to open file: %s\n", filename);
 		return false;
 	}
 
 	ModelHeader header;
 
-	FSFile_Read(file, &header, sizeof(header), 1);
+	if(fs_file_read(file, &header, sizeof(header), NULL) != FS_SUCCESS) {
+		Log_Error("[Model] Failed to read header.\n");
+		fs_file_close(file);
+		return false;
+	}
 
 	if(memcmp(header.magic, "nmdl", 4) != 0) {
 		Log_Error("[Model] File is not a valid .mdl.\n");
-		FS_CloseFile(file);
+		fs_file_close(file);
 		return false;
+	}
+
+	if(!Model_CheckFileSize(file, &header)) {
+		Log_Error("[Model] File size is wrong.\n");
 	}
 
 	model->num_vertices = header.num_vertices;
 	model->num_frames = header.num_frames;
 
 	void *vertices_data = malloc(Model_GetVerticesByteSize(*model));
-	FSFile_Read(file, vertices_data, Model_GetVerticesByteSize(*model), 1);
+	assert(vertices_data);
+
+	fs_file_read(file, vertices_data, Model_GetVerticesByteSize(*model), NULL);
+
 	Model_CreateGLBuffers(model, resources, vertices_data);
 	free(vertices_data);
 
 	void *texture_data = malloc(header.texture_size);
-	FSFile_Read(file, texture_data, header.texture_size, 1);
+	assert(texture_data);
+
+	fs_file_read(file, texture_data, header.texture_size, NULL);
 	model->texture = ResourcesGL_LoadTextureFromMem(resources, texture_data, header.texture_size);
 	free(texture_data);
 
 	if(model->texture == 0) {
 		Log_Error("[Model] Failed to load texture.\n");
-		FS_CloseFile(file);
+		fs_file_close(file);
 		return false;
 	}
 
-	FS_CloseFile(file);
+	fs_file_close(file);
 
 	return true;
 }
