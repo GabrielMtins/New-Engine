@@ -5,20 +5,37 @@
 #include "base/Arena.h"
 #include "config/EngineConfig.h"
 
+typedef struct Model {
+	GLuint vao;
+	GLuint vbo;
+	GLuint texture;
+
+	size_t num_vertices;
+	size_t num_frames;
+} Model;
+
+typedef struct TextureConfig {
+	size_t width, height;
+} TextureConfig;
+
 typedef struct ResourcesGL {
 	Arena_Declare(GLuint, vaos, RESOURCES_MAX_VAOS);
-	Arena_Declare(GLuint, vbos, RESOURCES_MAX_VBOS);
+	Arena_Declare(GLuint, bos, RESOURCES_MAX_BOS);
 	Arena_Declare(GLuint, textures, RESOURCES_MAX_TEXTURES);
 	Arena_Declare(GLuint, shaders, RESOURCES_MAX_SHADERS);
+
+	Arena_Declare(Model, models, RESOURCES_MAX_MODELS);
 } ResourcesGL;
 
 bool ResourcesGL_Init(ResourcesGL *resources);
 
 GLuint ResourcesGL_GetAvailVAO(ResourcesGL *resources);
 
-GLuint ResourcesGL_GetAvailVBO(ResourcesGL *resources);
+GLuint ResourcesGL_GetAvailBO(ResourcesGL *resources);
 
 GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources);
+
+size_t ResourcesGL_GetAvailModel(ResourcesGL *resources);
 
 GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const void *data, size_t size);
 

@@ -5,6 +5,7 @@
 #include "config/EngineConfig.h"
 #include "base/Global.h"
 #include "base/Hitbox.h"
+#include "base/ResourcesGL.h"
 
 typedef struct MapVertex {
 	vec3s pos;
@@ -40,6 +41,11 @@ typedef struct Map {
 	GLuint vbo;
 	GLuint ebo;
 	GLuint lightmap_texture;
+	GLuint map_texture_array; // texture array
 } Map;
+
+void Map_Init(Map *map, ResourcesGL *resources);
+
+bool Map_Load(Map *map, const char *filename);
 
 #endif

@@ -4,15 +4,6 @@
 #include "base/Global.h"
 #include "base/ResourcesGL.h"
 
-typedef struct Model {
-	GLuint vao;
-	GLuint vbo;
-	GLuint texture;
-
-	index_t num_vertices;
-	index_t num_frames;
-} Model;
-
 bool Model_Load(Model *model, ResourcesGL *resources, const char *filename);
 
 void Model_BindTexture(const Model *model);

@@ -36,7 +36,7 @@ static bool Model_CheckFileSize(fs_file *file, ModelHeader *header) {
 
 static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data) {
 	model->vao = ResourcesGL_GetAvailVAO(resources);
-	model->vbo = ResourcesGL_GetAvailVBO(resources);
+	model->vbo = ResourcesGL_GetAvailBO(resources);
 
 	glBindVertexArray(model->vao);
 

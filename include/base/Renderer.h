@@ -16,8 +16,6 @@ typedef struct BaseShaderConfig {
 } BaseShaderConfig;
 
 typedef struct Renderer {
-	Arena_Declare(Model, models, RENDERER_MAX_MODELS);
-
 	BaseShaderConfig model_shader;
 
 	mat4s view3d;

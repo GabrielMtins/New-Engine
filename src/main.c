@@ -3,19 +3,20 @@
 
 #include "engine/Game.h"
 
-
 // TODO
-// - add proper fs abstraction
 // - add map loader
-
-static Game game = {0};
+// - 2d rendering (something like sdl_renderer but simpler)
 
 int main(void) {
-	assert(Game_Init(&game));
+	Game *game = calloc(1, sizeof(Game));
 
-	Game_Run(&game);
+	if(!Game_Init(game)) {
+		return 1;
+	}
 
-	Game_Destroy(&game);
+	Game_Run(game);
+
+	Game_Destroy(game);
 
 	return 0;
 }

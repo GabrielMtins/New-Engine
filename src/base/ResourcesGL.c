@@ -14,7 +14,7 @@ bool ResourcesGL_Init(ResourcesGL *resources) {
 	
 	Log_Print("[ResourcesGL] Created VAOs.\n");
 
-	glGenBuffers(RESOURCES_MAX_VBOS, resources->vbos.data);
+	glGenBuffers(RESOURCES_MAX_BOS, resources->bos.data);
 
 	if(glGetError() != GL_NO_ERROR) {
 		Log_Error("[ResourcesGL] Failed to create VBOs.\n");
@@ -41,16 +41,24 @@ GLuint ResourcesGL_GetAvailVAO(ResourcesGL *resources) {
 	return Arena_PushUnitialized(resources->vaos);
 }
 
-GLuint ResourcesGL_GetAvailVBO(ResourcesGL *resources) {
-	assert(!Arena_IsFull(resources->vbos));
+GLuint ResourcesGL_GetAvailBO(ResourcesGL *resources) {
+	assert(!Arena_IsFull(resources->bos));
 
-	return Arena_PushUnitialized(resources->vbos);
+	return Arena_PushUnitialized(resources->bos);
 }
 
 GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources) {
 	assert(!Arena_IsFull(resources->textures));
 
 	return Arena_PushUnitialized(resources->textures);
+}
+
+size_t ResourcesGL_GetAvailModel(ResourcesGL *resources) {
+	assert(!Arena_IsFull(resources->models));
+
+	Arena_PushZero(resources->models);
+
+	return Arena_Size(resources->models) - 1;
 }
 
 GLuint ResourcesGL_LoadTextureFromMem(ResourcesGL *resources, const void *data, size_t size) {
@@ -132,7 +140,7 @@ GLuint ResourcesGL_GetShaderProgram(ResourcesGL *resources, const char *vertex_s
 
 void ResourcesGL_Destroy(ResourcesGL *resources) {
 	glDeleteVertexArrays(Arena_MaxSize(resources->vaos), resources->vaos.data);
-	glDeleteBuffers(Arena_MaxSize(resources->vbos), resources->vbos.data);
+	glDeleteBuffers(Arena_MaxSize(resources->bos), resources->bos.data);
 	glDeleteTextures(Arena_MaxSize(resources->textures), resources->textures.data);
 
 	GLuint *program;

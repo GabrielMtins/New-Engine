@@ -2,6 +2,7 @@
 #define ARENA_H
 
 #include <string.h>
+#include <stddef.h>
 
 #define Arena_DeclareArenaType(type, basetype, size) \
 	typedef struct type { \
@@ -15,6 +16,7 @@
 		size_t len;\
 	} name
 
+#define Arena_Size(arena) ((arena).len)
 #define Arena_MaxSize(arena) (sizeof((arena).data) / sizeof((arena).data[0]))
 #define Arena_AvailableSpace(arena) (Arena_MaxSize(arena) - (arena).len)
 #define Arena_IsEmpty(arena) ((arena).len == 0)
@@ -35,6 +37,18 @@
 	do { \
 		memcpy((arena).data + (arena).len, arr, size * sizeof((arena).data[0])); \
 		(arena).len += size; \
+	} while(0)
+
+#define Arena_ReadFromFile(file, arena, size) \
+	do { \
+		fs_file_read(file, (arena).data + (arena).len, (size) * sizeof((arena).data[0]), NULL); \
+		(arena).len += size; \
+	} while(0)
+
+#define Arena_PushZero(arena) \
+	do { \
+		Arena_PushUnitialized(arena); \
+		memset(&Arena_Back(arena), 0, sizeof((arena).data[0])); \
 	} while(0)
 
 #endif
