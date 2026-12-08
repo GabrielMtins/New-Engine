@@ -89,6 +89,25 @@ bool Map_Load(Map *map, const char *filename) {
 	return true;
 }
 
+void Map_Draw(Map *map, size_t model_index) {
+	assert(model_index < map->model_data.len);
+
+	glDrawElements(
+			GL_TRIANGLES,
+			map->model_data.data[model_index].num_indices,
+			GL_UNSIGNED_INT,
+			(void *) (map->model_data.data[model_index].index_start * sizeof(uint32_t))
+			);
+	/*
+	glDrawElements(
+			GL_TRIANGLES,
+			map->indices.len,
+			GL_UNSIGNED_INT,
+			0
+			);
+			*/
+}
+
 static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file) {
 	void *raw = malloc(header->lightmap_size);
 	int width, height;
@@ -138,7 +157,7 @@ static void Map_BuildBuffers(Map *map) {
 
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, map->ebo);
 	glBufferData(
-			GL_ARRAY_BUFFER,
+			GL_ELEMENT_ARRAY_BUFFER,
 			Arena_ByteSize(map->indices),
 			map->indices.data,
 			GL_STATIC_DRAW

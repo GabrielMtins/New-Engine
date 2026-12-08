@@ -42,6 +42,7 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 	Log_Print("[ContextSDL] Loaded OpenGL functions.\n");
 
 	glEnable(GL_DEPTH_TEST);
+	glViewport(0, 0, 800, 600);
 
 	return true;
 }

@@ -37,6 +37,7 @@ static bool Model_CheckFileSize(fs_file *file, ModelHeader *header) {
 static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data) {
 	model->vao = ResourcesGL_GetAvailVAO(resources);
 	model->vbo = ResourcesGL_GetAvailBO(resources);
+	model->texture = ResourcesGL_GetAvailTexture(resources);
 
 	glBindVertexArray(model->vao);
 	glBindBuffer(GL_ARRAY_BUFFER, model->vbo);
@@ -99,16 +100,17 @@ bool Model_Load(Model *model, ResourcesGL *resources, const char *filename) {
 	assert(texture_data);
 
 	fs_file_read(file, texture_data, header.texture_size, NULL);
-	model->texture = ResourcesGL_GetAvailTexture(resources);
-	model->texture = ResourcesGL_LoadTextureFromMem(model->texture, texture_data, header.texture_size);
-	free(texture_data);
 
-	if(model->texture == 0) {
+	if(!ResourcesGL_LoadTextureFromMem(model->texture, texture_data, header.texture_size)) {
 		Log_Error("[Model] Failed to load texture.\n");
+
+		free(texture_data);
 		fs_file_close(file);
 		return false;
+
 	}
 
+	free(texture_data);
 	fs_file_close(file);
 
 	return true;

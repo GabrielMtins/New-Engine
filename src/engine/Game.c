@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 static Model model = {0};
+static Map map = {0};
 
 static void Game_PollEvents(Game *game);
 
@@ -19,12 +20,22 @@ bool Game_Init(Game *game) {
 		return false;
 	}
 
-	game->renderer.projection3d = glms_perspective(glm_rad(60.0f), 1.33f, 0.01f, 100.0f);
+	game->renderer.projection3d = glms_perspective(glm_rad(60.0f), 1.33f, 10.f, 10000.0f);
 	game->renderer.view3d = glms_mat4_identity();
 
-	game->renderer.view3d = glms_translate(game->renderer.view3d, (vec3s){{0.0f, 0.0f, -2.0f}});
+	game->renderer.view3d = glms_rotate_x(game->renderer.view3d, 0.3f);
+	game->renderer.view3d = glms_rotate_y(game->renderer.view3d, -0.3f);
 
+	//game->renderer.view3d = glms_translate(game->renderer.view3d, (vec3s){{0.0f, 0.0f, -2.0f}});
+
+	Map_Init(&map, &game->resources);
 	Model_Load(&model, &game->resources, "cube.mdl");
+	Map_Load(&map, "test.bin");
+
+	/*
+	printf("%u\n", map.model_data.data[0].index_start);
+	printf("%u\n", map.model_data.data[0].num_indices);
+	*/
 
 	return true;
 }
@@ -36,14 +47,31 @@ void Game_Loop(Game *game) {
 
 	Renderer_BeginModelRendering(&game->renderer);
 
-	float time = SDL_GetTicks() * 0.001f * 0.25f;
+	float time = SDL_GetTicks() * 0.001f * 0.25f; 
 
 	mat4s model_matrix = glms_mat4_identity();
+	/*
+	model_matrix = glms_translate(model_matrix, (vec3s){{-32.0f, -32.0f, 96.0f}});
+	*/
+	//model_matrix = glms_rotate(model_matrix, 2.0f * time, (vec3s){{1.0f, 0.0f, 0.0f}});
+	//model_matrix = glms_rotate(model_matrix, time, (vec3s){{0.0f, 1.0f, 0.0f}});
+	//model_matrix = glms_translate(model_matrix, (vec3s){{-0.5f, -0.5f, -0.5f}});
+
+	//Renderer_RenderModel(&game->renderer, &model, 0, model_matrix);
+
+	model_matrix = glms_mat4_identity();
+	/*
+	model_matrix = glms_translate(model_matrix, (vec3s){{-0.5f, -0.5f, -64.0f}});
 	model_matrix = glms_rotate(model_matrix, 2.0f * time, (vec3s){{1.0f, 0.0f, 0.0f}});
 	model_matrix = glms_rotate(model_matrix, time, (vec3s){{0.0f, 1.0f, 0.0f}});
-	model_matrix = glms_translate(model_matrix, (vec3s){{-0.5f, -0.5f, -0.5f}});
+	*/
+	//model_matrix = glms_translate(model_matrix, (vec3s){{0.0f, -time * 10.0f, time * 20.0f}});
+	model_matrix = glms_translate(model_matrix, (vec3s){{-96.0f, -128.0f, -360.0f}});
 
-	Renderer_RenderModel(&game->renderer, &model, 0, model_matrix);
+	model_matrix = glms_rotate_y(model_matrix, glm_rad(180.0f));
+
+	Renderer_BeginMapRendering(&game->renderer, &map);
+	Renderer_RenderMapModel(&game->renderer, &map, 0, model_matrix);
 
 	Renderer_RenderPresent(&game->ctx);
 }

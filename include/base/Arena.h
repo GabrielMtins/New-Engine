@@ -4,19 +4,19 @@
 #include <string.h>
 #include <stddef.h>
 
-#define Arena_DeclareArenaType(type, basetype, size) \
-	typedef struct type { \
+#define Arena_DeclareArenaType(basetype, name, size) \
+	typedef struct name { \
 		basetype data[size]; \
 		size_t len; \
-	} type
+	} name
 
-#define Arena_Declare(type, name, size) \
+#define Arena_Declare(basetype, name, size) \
 	struct {\
-		type data[size];\
+		basetype data[size];\
 		size_t len;\
 	} name
 
-#define Arena_ByteSize(arena) (sizeof((arena).data) * (arena).len)
+#define Arena_ByteSize(arena) (sizeof((arena).data[0]) * (arena).len)
 #define Arena_MaxSize(arena) (sizeof((arena).data) / sizeof((arena).data[0]))
 #define Arena_AvailableSpace(arena) (Arena_MaxSize(arena) - (arena).len)
 #define Arena_IsEmpty(arena) ((arena).len == 0)

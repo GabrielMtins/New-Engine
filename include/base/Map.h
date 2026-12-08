@@ -54,4 +54,6 @@ void Map_Init(Map *map, ResourcesGL *resources);
 
 bool Map_Load(Map *map, const char *filename);
 
+void Map_Draw(Map *map, size_t model_index);
+
 #endif
