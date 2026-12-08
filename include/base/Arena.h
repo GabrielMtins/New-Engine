@@ -7,7 +7,7 @@
 	typedef struct type { \
 		basetype data[size]; \
 		size_t len; \
-	} type;
+	} type
 
 #define Arena_Declare(type, name, size) \
 	struct {\
