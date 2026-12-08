@@ -1,6 +1,8 @@
 #ifndef ARENA_H
 #define ARENA_H
 
+#include <string.h>
+
 #define Arena_DeclareArenaType(type, basetype, size) \
 	typedef struct type { \
 		basetype data[size]; \
@@ -14,6 +16,7 @@
 	} name
 
 #define Arena_MaxSize(arena) (sizeof((arena).data) / sizeof((arena).data[0]))
+#define Arena_AvailableSpace(arena) (Arena_MaxSize(arena) - (arena).len)
 #define Arena_IsEmpty(arena) ((arena).len == 0)
 #define Arena_IsFull(arena) ((arena).len == Arena_MaxSize(arena))
 #define Arena_Push(arena, new_data) (Arena_IsFull(arena) ? (new_data) : ((arena).data[(arena).len++] = (new_data)))
@@ -27,5 +30,11 @@
 
 #define Arena_ForEach(ptr, arena) \
 	for(ptr = (arena).data; ptr < (arena).data + (arena).len; ptr++) 
+
+#define Arena_PushArray(arena, arr, size) \
+	do { \
+		memcpy((arena).data + (arena).len, arr, size * sizeof((arena).data[0])); \
+		(arena).len += size; \
+	} while(0)
 
 #endif

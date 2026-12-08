@@ -2,10 +2,11 @@
 #define GAME_H
 
 #include "base/ContextSDL.h"
-#include "engine/Renderer.h"
+#include "base/Renderer.h"
 
 typedef struct Game {
 	ContextSDL ctx;
+	ResourcesGL resources;
 	Renderer renderer;
 
 	bool quit;

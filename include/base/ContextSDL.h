@@ -7,8 +7,6 @@
 typedef struct ContextSDL {
 	SDL_Window *window;
 	SDL_GLContext gl;
-
-	ResourcesGL resources;
 } ContextSDL;
 
 bool ContextSDL_Init(ContextSDL *ctx);

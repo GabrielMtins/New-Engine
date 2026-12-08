@@ -10,33 +10,20 @@ bool Game_Init(Game *game) {
 		return false;
 	}
 
-	if(!Renderer_Init(&game->renderer, &game->ctx.resources)) {
+	if(!Renderer_Init(&game->renderer, &game->resources)) {
 		return false;
 	}
 
+	if(!ResourcesGL_Init(&game->resources)) {
+		return false;
+	}
 
 	game->renderer.projection3d = glms_perspective(glm_rad(60.0f), 1.33f, 0.01f, 100.0f);
 	game->renderer.view3d = glms_mat4_identity();
 
 	game->renderer.view3d = glms_translate(game->renderer.view3d, (vec3s){{0.0f, 0.0f, -2.0f}});
 
-	/*
-	{
-		FILE *file = fopen("cube.mdl", "rb");
-
-		fseek(file, 0, SEEK_END);
-		size_t size = ftell(file);
-		fseek(file, 0, SEEK_SET);
-
-		void *buffer = malloc(size);
-		fread(buffer, 1, size, file);
-		fclose(file);
-
-		Model_LoadFromMem(&model, &game->ctx.resources, buffer, size);
-	}
-	*/
-
-	Model_Load(&model, &game->ctx.resources, "cube.mdl");
+	Model_Load(&model, &game->resources, "cube.mdl");
 
 	return true;
 }

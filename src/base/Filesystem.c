@@ -40,6 +40,11 @@ void FS_SetDir(const char *dir) {
 	if(fs.dir) {
 		free(fs.dir);
 	}
+
+	size_t len = strlen(dir) + 1;
+	fs.dir = malloc(len);
+
+	memcpy(fs.dir, dir, len);
 }
 
 FSFile * FS_OpenFile(const char *filename) {
