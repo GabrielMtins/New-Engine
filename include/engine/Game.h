@@ -11,7 +11,7 @@ typedef struct Game {
 	Renderer renderer;
 	Scene scene;
 
-	bool quit;
+	bool running;
 } Game;
 
 bool Game_Init(Game *game);

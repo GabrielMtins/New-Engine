@@ -8,9 +8,12 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 
 	Log_Print("[ContextSDL] Initialized SDL successfully!\n");
 
+	ctx->width = 1200;
+	ctx->height = 900;
+
 	ctx->window = SDL_CreateWindow(
 			WINDOW_NAME,
-			1200, 900,
+			ctx->width, ctx->height,
 			SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
 			);
 
@@ -43,9 +46,36 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 	Log_Print("[ContextSDL] Loaded OpenGL functions.\n");
 
 	glEnable(GL_DEPTH_TEST);
-	glViewport(0, 0, 1200, 900);
+	glViewport(0, 0, ctx->width, ctx->height);
 
 	return true;
+}
+
+bool ContextSDL_PollEvents(ContextSDL *ctx) {
+	bool running = true;
+	SDL_Event event;
+
+	ctx->mouse_motion = GLMS_VEC2_ZERO;
+
+	while(SDL_PollEvent(&event)) {
+		switch(event.type) {
+			case SDL_EVENT_QUIT:
+				running = false;
+				break;
+
+			case SDL_EVENT_WINDOW_RESIZED:
+				ctx->width = event.window.data1;
+				ctx->height = event.window.data2;
+				break;
+
+			case SDL_EVENT_MOUSE_MOTION:
+				ctx->mouse_motion.x = event.motion.xrel / ctx->width;
+				ctx->mouse_motion.y = event.motion.yrel / ctx->height;
+				break;
+		}
+	}
+
+	return running;
 }
 
 void ContextSDL_Destroy(ContextSDL *ctx) {

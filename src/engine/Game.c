@@ -8,8 +8,6 @@
 static Model model = {0};
 GLuint floor_texture;
 
-static void Game_PollEvents(Game *game);
-
 bool Game_Init(Game *game) {
 	if(!ContextSDL_Init(&game->ctx)) {
 		return false;
@@ -29,6 +27,7 @@ bool Game_Init(Game *game) {
 
 	game->renderer.projection3d = glms_perspective(glm_rad(60.0f), 1.33f, 0.1f, 100.0f);
 	game->renderer.view3d = glms_mat4_identity();
+	game->running = true;
 
 	glEnable(GL_CULL_FACE);
 	glCullFace(GL_BACK);
@@ -52,7 +51,7 @@ bool Game_Init(Game *game) {
 }
 
 void Game_Loop(Game *game) {
-	Game_PollEvents(game);
+	game->running = ContextSDL_PollEvents(&game->ctx);
 
 	float dt = 0.006f;
 
@@ -72,21 +71,11 @@ void Game_Loop(Game *game) {
 }
 
 void Game_Run(Game *game) {
-	while(!game->quit) {
+	while(game->running) {
 		Game_Loop(game);
 	}
 }
 
 void Game_Destroy(Game *game) {
 	ContextSDL_Destroy(&game->ctx);
-}
-
-static void Game_PollEvents(Game *game) {
-	SDL_Event event;
-
-	while(SDL_PollEvent(&event)) {
-		if(event.type == SDL_EVENT_QUIT) {
-			game->quit = true;
-		}
-	}
 }
