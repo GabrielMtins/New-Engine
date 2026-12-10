@@ -10,7 +10,7 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 
 	ctx->window = SDL_CreateWindow(
 			WINDOW_NAME,
-			800, 600,
+			1200, 900,
 			SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
 			);
 
@@ -42,7 +42,7 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 	Log_Print("[ContextSDL] Loaded OpenGL functions.\n");
 
 	glEnable(GL_DEPTH_TEST);
-	glViewport(0, 0, 800, 600);
+	glViewport(0, 0, 1200, 900);
 
 	return true;
 }

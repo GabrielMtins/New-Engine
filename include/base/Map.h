@@ -26,11 +26,17 @@ typedef struct MapBrushData {
 	uint32_t plane_start;
 	uint32_t num_planes;
 
+	uint32_t point_start;
+	uint32_t num_points;
+
+	uint32_t index_start;
+	uint32_t num_indices;
+
 	Hitbox hitbox;
 } MapBrushData;
 
 typedef struct MapLightmap {
-	ByteVector data;
+	uint8_t *data;
 	size_t width, height;
 	GLuint texture;
 } MapLightmap;
@@ -39,6 +45,7 @@ typedef struct Map {
 	Arena_Declare(MapModelData, model_data, MAP_MAX_MODELS);
 	Arena_Declare(MapBrushData, brush_data, MAP_MAX_BRUSHES);
 	Arena_Declare(vec4s, planes, MAP_MAX_PLANES);
+	Arena_Declare(vec3s, points, MAP_MAX_POINTS);
 	Arena_Declare(MapVertex, vertices, MAP_MAX_VERTICES);
 	Arena_Declare(uint32_t, indices, MAP_MAX_INDICES);
 

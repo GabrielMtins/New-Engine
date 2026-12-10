@@ -14,9 +14,12 @@ typedef struct Model {
 	size_t num_frames;
 } Model;
 
-typedef struct TextureConfig {
-	size_t width, height;
-} TextureConfig;
+typedef struct Texture2D {
+	GLuint id;
+
+	int width;
+	int height;
+} Texture2D;
 
 typedef struct ResourcesGL {
 	Arena_Declare(GLuint, vaos, RESOURCES_MAX_VAOS);
@@ -36,6 +39,8 @@ GLuint ResourcesGL_GetAvailBO(ResourcesGL *resources);
 GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources);
 
 size_t ResourcesGL_GetAvailModel(ResourcesGL *resources);
+
+bool ResourcesGL_LoadTextureFromFile(GLuint texture, const char *filename);
 
 bool ResourcesGL_LoadTextureFromMem(GLuint texture, const void *data, size_t size);
 

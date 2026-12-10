@@ -61,6 +61,40 @@ size_t ResourcesGL_GetAvailModel(ResourcesGL *resources) {
 	return resources->models.len - 1;
 }
 
+bool ResourcesGL_LoadTextureFromFile(GLuint texture, const char *filename) {
+	fs_file *file;
+
+	if(fs_file_open(global_fs, filename, FS_READ, &file) != FS_SUCCESS) {
+		Log_Error("[ResourcesGL] Failed to load file: %s\n", filename);
+		return false;
+	}
+
+	fs_file_info info;
+
+	if(fs_file_get_info(file, &info) != FS_SUCCESS) {
+		Log_Error("[ResourcesGL] Failed to get file info.\n");
+		fs_file_close(file);
+		return false;
+	}
+
+	void *data = malloc(info.size);
+	assert(data);
+
+	fs_file_read(file, data, info.size, NULL);
+
+	if(!ResourcesGL_LoadTextureFromMem(texture, data, info.size)) {
+		Log_Error("[ResourcesGL] Failed to load texture.\n");
+		fs_file_close(file);
+		free(data);
+		return false;
+	}
+
+	free(data);
+	fs_file_close(file);
+
+	return true;
+}
+
 bool ResourcesGL_LoadTextureFromMem(GLuint texture, const void *data, size_t size) {
 	int w, h;
 	unsigned char *rgba_data = stbi_load_from_memory(data, size, &w, &h, NULL, 4);

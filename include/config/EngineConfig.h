@@ -14,6 +14,7 @@
 #define MAP_MAX_MODELS 256
 #define MAP_MAX_BRUSHES (1 << 17)
 #define MAP_MAX_PLANES (1 << 17)
+#define MAP_MAX_POINTS (1 << 17)
 #define MAP_MAX_VERTICES (1 << 17)
 #define MAP_MAX_INDICES (1 << 17)
 #define MAP_MAX_LIGHTMAP_BYTE_SIZE (1 << 24)

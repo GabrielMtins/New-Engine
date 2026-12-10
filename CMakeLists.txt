@@ -15,7 +15,6 @@ file(GLOB external_SRCS
 		"${PROJECT_SOURCE_DIR}/external/fs/extras/backends/zip/fs.c"
 		)
 
-
 add_executable(
 	${PROJECT_NAME}
 	${all_SRCS}
@@ -24,10 +23,12 @@ add_executable(
 
 find_package(SDL3 REQUIRED)
 find_package(OpenGL REQUIRED)
+find_package(ccd REQUIRED)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
 	SDL3::SDL3
 	OpenGL::GL
+	ccd
 	m
 )
 

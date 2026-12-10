@@ -1,13 +1,13 @@
 #include "base/Map.h"
 
 #include <stb_image.h>
-#include <stb_ds.h>
 
 typedef struct MapHeader {
 	char magic[4];
 	uint32_t num_models;
 	uint32_t num_brushes;
 	uint32_t num_planes;
+	uint32_t num_points;
 	uint32_t num_vertices;
 	uint32_t num_indices;
 	uint32_t lightmap_size;
@@ -98,17 +98,12 @@ void Map_Draw(Map *map, size_t model_index) {
 			GL_UNSIGNED_INT,
 			(void *) (map->model_data.data[model_index].index_start * sizeof(uint32_t))
 			);
-	/*
-	glDrawElements(
-			GL_TRIANGLES,
-			map->indices.len,
-			GL_UNSIGNED_INT,
-			0
-			);
-			*/
 }
 
 static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file) {
+	// TODO: load a default lightmap texture if header->lightmap_size is zero
+	if(header->lightmap_size == 0) return true;
+
 	void *raw = malloc(header->lightmap_size);
 	int width, height;
 

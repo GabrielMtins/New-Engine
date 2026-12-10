@@ -41,6 +41,7 @@
 
 #define Arena_ReadFromFile(file, arena, size) \
 	do { \
+		if(size == 0) break; \
 		assert((arena).len + (size) <= Arena_MaxSize(arena)); \
 		fs_file_read(file, (arena).data + (arena).len, (size) * sizeof((arena).data[0]), NULL); \
 		(arena).len += size; \
