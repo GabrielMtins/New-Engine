@@ -48,6 +48,8 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 	glEnable(GL_DEPTH_TEST);
 	glViewport(0, 0, ctx->width, ctx->height);
 
+	SDL_SetWindowRelativeMouseMode(ctx->window, true);
+
 	return true;
 }
 

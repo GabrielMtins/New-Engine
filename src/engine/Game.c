@@ -5,7 +5,6 @@
 #include <stdio.h>
 
 
-static Model model = {0};
 GLuint floor_texture;
 
 bool Game_Init(Game *game) {
@@ -32,8 +31,8 @@ bool Game_Init(Game *game) {
 	glEnable(GL_CULL_FACE);
 	glCullFace(GL_BACK);
 
-	Model_Load(&model, &game->resources, "cube.mdl");
-	Map_Load(&game->scene.map, "test.bin");
+	Map_Load(&game->scene.map, "res/test.bnf");
+	//Map_Load(&game->scene.map, "test.bin");
 
 	floor_texture = ResourcesGL_GetAvailTexture(&game->resources);
 

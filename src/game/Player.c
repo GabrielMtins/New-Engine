@@ -49,10 +49,16 @@ void Player_Update(Game *game, Entity *entity, float dt) {
 	}
 
 	entity->velocity = glms_normalize(entity->velocity);
-	entity->velocity = glms_vec3_scale(entity->velocity, 1.0f);
+	entity->velocity = glms_vec3_rotate(entity->velocity, entity->player.view_rotations.y, (vec3s){{0.0f, 1.0f, 0.0f}});
+	entity->velocity = glms_vec3_scale(entity->velocity, 4.0f);
+
+	entity->player.view_rotations.x -= game->ctx.mouse_motion.y;
+	entity->player.view_rotations.y -= game->ctx.mouse_motion.x;
 
 	mat4s view = glms_mat4_identity();
 
+	view = glms_rotate_x(view, -entity->player.view_rotations.x);
+	view = glms_rotate_y(view, -entity->player.view_rotations.y);
 	view = glms_translate(view, glms_vec3_negate(Hitbox_GetCenter(&entity->hitbox.aabb)));
 
 	game->renderer.view3d = view;

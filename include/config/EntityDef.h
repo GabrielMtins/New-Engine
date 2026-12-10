@@ -10,6 +10,10 @@ typedef struct EntityID {
 } EntityID;
 
 #define FOR_ENTITY_TYPE(DO) \
-	DO(ENTITY_PLAYER, int player, Player_Create, Player_Update)
+	DO(ENTITY_PLAYER, Player player, Player_Create, Player_Update)
+
+typedef union Player {
+	vec3s view_rotations;
+} Player;
 
 #endif
