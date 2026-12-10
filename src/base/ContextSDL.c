@@ -17,6 +17,7 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+	SDL_GL_SetSwapInterval(1);
 
 	if(!ctx->window) {
 		Log_Error("[ContextSDL] Failed to create window: %s", SDL_GetError());

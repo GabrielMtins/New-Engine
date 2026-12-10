@@ -74,6 +74,7 @@ bool Map_Load(Map *map, const char *filename) {
 	Arena_CleanReadFromFile(file, map->model_data, header.num_models);
 	Arena_CleanReadFromFile(file, map->brush_data, header.num_brushes);
 	Arena_CleanReadFromFile(file, map->planes,     header.num_planes);
+	Arena_CleanReadFromFile(file, map->points,     header.num_points);
 	Arena_CleanReadFromFile(file, map->vertices,   header.num_vertices);
 	Arena_CleanReadFromFile(file, map->indices,    header.num_indices);
 

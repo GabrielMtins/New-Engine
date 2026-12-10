@@ -1,10 +1,14 @@
 #ifndef MAP_H
 #define MAP_H
 
+// TODO
+// Map is not probably going to be exportable with fwrite... so just change
+// it everything to use a default malloc() instead of an arena.
+
 #include "base/Arena.h"
 #include "config/EngineConfig.h"
 #include "base/Global.h"
-#include "base/Hitbox.h"
+#include "base/Collision.h"
 #include "base/ResourcesGL.h"
 
 typedef struct MapVertex {
