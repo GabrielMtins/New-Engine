@@ -4,7 +4,6 @@
 #include "engine/Game.h"
 
 // TODO
-// - add map loader
 // - 2d rendering (something like sdl_renderer but simpler)
 
 static Game game = {0};

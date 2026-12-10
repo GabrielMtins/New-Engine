@@ -5,6 +5,8 @@
 #include "base/Arena.h"
 #include "config/EngineConfig.h"
 
+typedef uint32_t ModelID;
+
 typedef struct Model {
 	GLuint vao;
 	GLuint vbo;
@@ -38,7 +40,7 @@ GLuint ResourcesGL_GetAvailBO(ResourcesGL *resources);
 
 GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources);
 
-size_t ResourcesGL_GetAvailModel(ResourcesGL *resources);
+ModelID ResourcesGL_GetAvailModel(ResourcesGL *resources);
 
 bool ResourcesGL_LoadTextureFromFile(GLuint texture, const char *filename);
 

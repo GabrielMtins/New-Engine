@@ -53,7 +53,7 @@ GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources) {
 	return Arena_PushUnitialized(resources->textures);
 }
 
-size_t ResourcesGL_GetAvailModel(ResourcesGL *resources) {
+ModelID ResourcesGL_GetAvailModel(ResourcesGL *resources) {
 	assert(!Arena_IsFull(resources->models));
 
 	Arena_PushZero(resources->models);

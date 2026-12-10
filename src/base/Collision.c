@@ -14,7 +14,7 @@ static void AABB_Support(const void *obj, const ccd_vec3_t *ccd_dir, ccd_vec3_t 
 static void Polyhedron_Support(const void *obj, const ccd_vec3_t *ccd_dir, ccd_vec3_t *vec);
 
 vec3s Hitbox_GetCenter(const Hitbox *hitbox) {
-	return glms_vec3_add(hitbox->pos, glms_vec3_scale(hitbox->size, 0.5f));
+	return glms_vec3_add(hitbox->position, glms_vec3_scale(hitbox->size, 0.5f));
 }
 
 void Collision_Init(void) {
@@ -32,20 +32,20 @@ void Collision_Init(void) {
 	ccd_box_polyhedron.epa_tolerance = 0.01f;
 }
 
-bool Collision_TestHitboxHitbox(const Hitbox *a, const Hitbox *b) {
+bool Collision_Test2AABB(const Hitbox *a, const Hitbox *b) {
 	for(int i = 0; i < 3; i++) {
-		if(a->pos.raw[i] + a->size.raw[i] < b->pos.raw[i]) return false;
-		if(a->pos.raw[i] > b->pos.raw[i] + b->size.raw[i]) return false;
+		if(a->position.raw[i] + a->size.raw[i] < b->position.raw[i]) return false;
+		if(a->position.raw[i] > b->position.raw[i] + b->size.raw[i]) return false;
 	}
 
 	return true;
 }
 
-bool Collision_TestHitboxPolyhedron(const Hitbox *aabb, const vec3s *points, size_t num_points) {
+bool Collision_TestAABBPolyhedron(const Hitbox *aabb, const vec3s *points, size_t num_points) {
 	return ccdGJKIntersect(aabb, &(Polyhedron){points, num_points}, &ccd_box_polyhedron);
 }
 
-bool Collision_SeparateHitboxHitbox(const Hitbox *a, const Hitbox *b, vec3s *translate) {
+bool Collision_Separate2AABB(const Hitbox *a, const Hitbox *b, vec3s *translate) {
 	ccd_vec3_t sep;
 
 	if(ccdGJKSeparate(a, b, &ccd_box_box, &sep) != 0) {
@@ -59,7 +59,7 @@ bool Collision_SeparateHitboxHitbox(const Hitbox *a, const Hitbox *b, vec3s *tra
 	return true;
 }
 
-bool Collision_SeparateHitboxPolyhedron(const Hitbox *aabb, const vec3s *points, size_t num_points, vec3s *translate) {
+bool Collision_SeparateAABBPolyhedron(const Hitbox *aabb, const vec3s *points, size_t num_points, vec3s *translate) {
 	ccd_vec3_t sep;
 
 	if(ccdGJKSeparate(aabb, &(Polyhedron){points, num_points}, &ccd_box_polyhedron, &sep) != 0) {
@@ -67,7 +67,7 @@ bool Collision_SeparateHitboxPolyhedron(const Hitbox *aabb, const vec3s *points,
 	}
 
 	for(int i = 0; i < 3; i++) {
-		translate->raw[i] = -sep.v[i];
+		translate->raw[i] = -sep.v[i] * 1.01f;
 	}
 
 	return true;
@@ -77,7 +77,7 @@ static void AABB_Support(const void *obj, const ccd_vec3_t *ccd_dir, ccd_vec3_t 
 	const Hitbox *aabb = obj;
 
 	for(int i = 0; i < 3; i++) {
-		vec->v[i] = aabb->pos.raw[i];
+		vec->v[i] = aabb->position.raw[i];
 
 		if(ccd_dir->v[i] >= 0.0) {
 			vec->v[i] += aabb->size.raw[i];

@@ -19,4 +19,6 @@
 #define MAP_MAX_INDICES (1 << 17)
 #define MAP_MAX_LIGHTMAP_BYTE_SIZE (1 << 24)
 
+#define SCENE_MAX_ENTITIES 1024
+
 #endif

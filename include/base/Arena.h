@@ -16,6 +16,7 @@
 		size_t len;\
 	} name
 
+#define Arena_Size(arena) ((arena).len)
 #define Arena_ByteSize(arena) (sizeof((arena).data[0]) * (arena).len)
 #define Arena_MaxSize(arena) (sizeof((arena).data) / sizeof((arena).data[0]))
 #define Arena_AvailableSpace(arena) (Arena_MaxSize(arena) - (arena).len)

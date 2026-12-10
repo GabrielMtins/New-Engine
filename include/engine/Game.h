@@ -3,11 +3,13 @@
 
 #include "base/ContextSDL.h"
 #include "base/Renderer.h"
+#include "engine/Scene.h"
 
 typedef struct Game {
 	ContextSDL ctx;
 	ResourcesGL resources;
 	Renderer renderer;
+	Scene scene;
 
 	bool quit;
 } Game;

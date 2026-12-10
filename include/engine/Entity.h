@@ -1,4 +1,65 @@
 #ifndef ENTITY_H
 #define ENTITY_H
 
+#include "base/Global.h"
+#include "base/Collision.h"
+#include "config/EntityDef.h"
+
+typedef enum HitboxType {
+	HITBOX_AABB = 0,
+	HITBOX_MAP,
+} HitboxType;
+
+typedef enum EntityType {
+	ENTITY_NONE = 0,
+#define EXPAND_AS_ENUM(type, ...) type,
+FOR_ENTITY_TYPE(EXPAND_AS_ENUM)
+#undef EXPAND_AS_ENUM
+} EntityType;
+
+struct Game;
+
+typedef struct Entity {
+	EntityID id;
+	EntityType type;
+
+	struct {
+		HitboxType type;
+
+		union {
+			uint32_t model_id;
+			Hitbox aabb;
+		};
+
+		uint32_t layer;
+		uint32_t mask;
+
+		float weight;
+	} hitbox;
+
+	vec3s position;
+	vec3s velocity;
+
+	union {
+		#define EXPAND_AS_UNION(type, prop, ...) prop;
+		FOR_ENTITY_TYPE(EXPAND_AS_UNION)
+		#undef EXPAND_AS_UNION
+		int none;
+	};
+} Entity;
+
+#define EXPAND_AS_FUNC_DECLARATION(type, prop, create, update) \
+	void create(struct Game *game, Entity *entity); \
+	void update(struct Game *game, Entity *entity, float dt);
+FOR_ENTITY_TYPE(EXPAND_AS_FUNC_DECLARATION)
+#undef EXPAND_AS_FUNC_DECLARATION
+
+bool Entity_IsValid(const Entity *entity);
+
+void Entity_UpdateHitbox(Entity *entity);
+
+void Entity_Create(struct Game *game, Entity *entity, EntityType type);
+
+void Entity_Update(struct Game *game, Entity *entity, float dt);
+
 #endif

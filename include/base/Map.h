@@ -1,9 +1,10 @@
 #ifndef MAP_H
 #define MAP_H
 
-// TODO
-// Map is not probably going to be exportable with fwrite... so just change
-// it everything to use a default malloc() instead of an arena.
+// TODO: Map is not probably going to be exportable with fwrite... so just
+// change it everything to use a default malloc() instead of an arena.
+//
+// TODO: Add an octree optimization for worldspawn
 
 #include "base/Arena.h"
 #include "config/EngineConfig.h"
