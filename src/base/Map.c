@@ -15,6 +15,7 @@ typedef struct MapHeader {
 	uint32_t entity_str_len;
 } MapHeader;
 
+static bool Map_CheckFileSize(const MapHeader *header, fs_file *file);
 static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file);
 
 static void Map_BuildBuffers(Map *map);
@@ -69,7 +70,11 @@ bool Map_Load(Map *map, const char *filename) {
 		return false;
 	}
 
-	// TODO: check header size
+	if(!Map_CheckFileSize(&header, file)) {
+		Log_Error("[Map] Wrong file size.\n");
+		fs_file_close(file);
+		return false;
+	}
 
 	Arena_CleanReadFromFile(file, map->model_data, header.num_models);
 	Arena_CleanReadFromFile(file, map->brush_data, header.num_brushes);
@@ -113,6 +118,32 @@ Polyhedron Map_GetBrushPolyhedron(const Map *map, size_t brush_index) {
 		
 		.aabb = brush->hitbox
 	};
+}
+
+static bool Map_CheckFileSize(const MapHeader *header, fs_file *file) {
+	fs_file_info info;
+
+	if(fs_file_get_info(file, &info) != FS_SUCCESS) {
+		return false;
+	}
+
+	size_t expected_size = 
+		sizeof(*header) +
+		header->num_models * sizeof(MapModelData) +
+		header->num_brushes * sizeof(MapBrushData) +
+		header->num_planes * sizeof(vec4s) +
+		header->num_points * sizeof(vec3s) +
+		header->num_vertices * sizeof(MapVertex) +
+		header->num_indices * sizeof(uint32_t) +
+		header->lightmap_size + 
+		header->num_textures * 64 +
+		header->entity_str_len;
+
+	if(expected_size != info.size) {
+		return false;
+	}
+
+	return true;
 }
 
 static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file) {
