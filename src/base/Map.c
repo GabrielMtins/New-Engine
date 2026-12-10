@@ -90,15 +90,29 @@ bool Map_Load(Map *map, const char *filename) {
 	return true;
 }
 
-void Map_Draw(Map *map, size_t model_index) {
+void Map_Draw(const Map *map, size_t model_index) {
 	assert(model_index < map->model_data.len);
 
 	glDrawElements(
 			GL_TRIANGLES,
 			map->model_data.data[model_index].num_indices,
 			GL_UNSIGNED_INT,
-			(void *) (map->model_data.data[model_index].index_start * sizeof(uint32_t))
+			(const void *) (map->model_data.data[model_index].index_start * sizeof(uint32_t))
 			);
+}
+
+Polyhedron Map_GetBrushPolyhedron(const Map *map, size_t brush_index) {
+	const MapBrushData *brush = &Arena_Get(map->brush_data, brush_index);
+
+	return (Polyhedron) {
+		.points = &Arena_Get(map->points, brush->point_start),
+		.num_points = brush->num_points,
+
+		.planes = &Arena_Get(map->planes, brush->plane_start),
+		.num_planes = brush->num_planes,
+		
+		.aabb = brush->hitbox
+	};
 }
 
 static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file) {

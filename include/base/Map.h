@@ -1,10 +1,7 @@
 #ifndef MAP_H
 #define MAP_H
 
-// TODO: Map is not probably going to be exportable with fwrite... so just
-// change it everything to use a default malloc() instead of an arena.
-//
-// TODO: Add an octree optimization for worldspawn
+// TODO: Add an octree/spatial hash optimization for worldspawn
 
 #include "base/Arena.h"
 #include "config/EngineConfig.h"
@@ -66,6 +63,8 @@ void Map_Init(Map *map, ResourcesGL *resources);
 
 bool Map_Load(Map *map, const char *filename);
 
-void Map_Draw(Map *map, size_t model_index);
+void Map_Draw(const Map *map, size_t model_index);
+
+Polyhedron Map_GetBrushPolyhedron(const Map *map, size_t brush_index);
 
 #endif

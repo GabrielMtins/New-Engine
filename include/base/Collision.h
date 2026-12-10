@@ -14,6 +14,8 @@ typedef struct Polyhedron {
 
 	const vec4s *planes;
 	size_t num_planes;
+
+	Hitbox aabb;
 } Polyhedron;
 
 vec3s Hitbox_GetCenter(const Hitbox *hitbox);
