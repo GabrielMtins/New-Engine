@@ -20,6 +20,12 @@ bool Game_Init(Game *game) {
 		return false;
 	}
 
+	if(fs_init(NULL, &global_fs) != FS_SUCCESS) {
+		return false;
+	}
+
+	fs_mount(global_fs, "./res", NULL, FS_READ);
+
 	Collision_Init();
 
 	Map_Init(&game->scene.map, &game->resources);
@@ -31,7 +37,7 @@ bool Game_Init(Game *game) {
 	glEnable(GL_CULL_FACE);
 	glCullFace(GL_BACK);
 
-	Map_Load(&game->scene.map, "res/test.bnf");
+	Map_Load(&game->scene.map, "test.bnf");
 	//Map_Load(&game->scene.map, "test.bin");
 
 	floor_texture = ResourcesGL_GetAvailTexture(&game->resources);
@@ -61,8 +67,10 @@ void Game_Loop(Game *game) {
 
 	Renderer_BeginMapRendering(&game->renderer, &game->scene.map);
 
+	/*
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, floor_texture);
+	*/
 
 	Renderer_RenderMapModel(&game->renderer, &game->scene.map, 0, glms_mat4_identity());
 

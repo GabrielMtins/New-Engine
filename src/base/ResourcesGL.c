@@ -61,37 +61,47 @@ ModelID ResourcesGL_GetAvailModel(ResourcesGL *resources) {
 	return resources->models.len - 1;
 }
 
-bool ResourcesGL_LoadTextureFromFile(GLuint texture, const char *filename) {
-	fs_file *file;
+void * ResourcesGL_LoadImageFromFile(const char *filename, int *w, int *h, int channels) {
+	void *file_data;
+	size_t file_data_size;
 
-	if(fs_file_open(global_fs, filename, FS_READ, &file) != FS_SUCCESS) {
+	int res = fs_file_open_and_read(
+			global_fs,
+			filename,
+			FS_FORMAT_BINARY,
+			&file_data,
+			&file_data_size
+			);
+
+	if(res != FS_SUCCESS) {
 		Log_Error("[ResourcesGL] Failed to load file: %s\n", filename);
-		return false;
 	}
 
-	fs_file_info info;
+	void *image = stbi_load_from_memory(
+			file_data,
+			file_data_size,
+			w, h, NULL,
+			channels
+			);
 
-	if(fs_file_get_info(file, &info) != FS_SUCCESS) {
-		Log_Error("[ResourcesGL] Failed to get file info.\n");
-		fs_file_close(file);
-		return false;
+	fs_free(file_data, NULL);
+
+	if(image == NULL) {
+		Log_Error("[ResourcesGL] Failed to load image content: %s\n", filename);
 	}
 
-	void *data = malloc(info.size);
-	assert(data);
+	return image;
+}
 
-	fs_file_read(file, data, info.size, NULL);
+bool ResourcesGL_LoadTextureFromFile(GLuint texture, const char *filename) {
+	int w, h;
+	void *image_data = ResourcesGL_LoadImageFromFile(filename, &w, &h, 4);
 
-	if(!ResourcesGL_LoadTextureFromMem(texture, data, info.size)) {
-		Log_Error("[ResourcesGL] Failed to load texture.\n");
-		fs_file_close(file);
-		free(data);
-		return false;
-	}
+	if(image_data == NULL) return false;
 
-	free(data);
-	fs_file_close(file);
+	ResourcesGL_SetTextureRGBAData(texture, image_data, w, h);
 
+	free(image_data);
 	return true;
 }
 

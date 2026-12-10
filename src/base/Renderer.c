@@ -80,6 +80,9 @@ void Renderer_BeginMapRendering(Renderer *renderer, Map *map) {
 			1
 			);
 
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D_ARRAY, map->textures);
+
 	glActiveTexture(GL_TEXTURE1);
 	glBindTexture(GL_TEXTURE_2D, map->lightmap.texture);
 	glBindVertexArray(map->vao);

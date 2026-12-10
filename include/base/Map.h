@@ -1,7 +1,6 @@
 #ifndef MAP_H
 #define MAP_H
 
-// TODO: Add texture array support
 // TODO: Add an octree/spatial hash optimization for worldspawn
 
 #include "base/Arena.h"

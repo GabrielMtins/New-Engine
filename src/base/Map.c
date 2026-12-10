@@ -2,6 +2,12 @@
 
 #include <stb_image.h>
 
+#define TEXTURE_PATH_FORMAT "textures/%s.png"
+
+typedef struct MapTextureString {
+	char data[64];
+} MapTextureString;
+
 typedef struct MapHeader {
 	char magic[4];
 	uint32_t num_models;
@@ -16,6 +22,10 @@ typedef struct MapHeader {
 } MapHeader;
 
 static bool Map_CheckFileSize(const MapHeader *header, fs_file *file);
+static void Map_CreateTextureArrayBuffer(Map *map, size_t num_textures);
+static char * Map_GetTexturePath(const char *filename);
+static bool Map_LoadTextureLayer(const char *filename, size_t layer);
+static bool Map_LoadTextures(Map *map, const MapHeader *header, fs_file *file);
 static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file);
 
 static void Map_BuildBuffers(Map *map);
@@ -53,6 +63,7 @@ bool Map_Load(Map *map, const char *filename) {
 	fs_file *file;
 
 	if(fs_file_open(global_fs, filename, FS_READ, &file) != FS_SUCCESS) {
+		Log_Error("[Map] Failed to load map: %s.\n", filename);
 		return false;
 	}
 
@@ -86,6 +97,10 @@ bool Map_Load(Map *map, const char *filename) {
 	if(!Map_LoadLightmap(map, &header, file)) {
 		Log_Error("[Map] Failed to load lightmap.\n");
 		fs_file_close(file);
+		return false;
+	}
+
+	if(!Map_LoadTextures(map, &header, file)) {
 		return false;
 	}
 
@@ -144,6 +159,91 @@ static bool Map_CheckFileSize(const MapHeader *header, fs_file *file) {
 	}
 
 	return true;
+}
+
+static char * Map_GetTexturePath(const char *filename) {
+	int size = snprintf(NULL, 0, TEXTURE_PATH_FORMAT, filename) + 1;
+	
+	assert(size > 0);
+
+	char *str = malloc(size);
+
+	snprintf(str, size, TEXTURE_PATH_FORMAT, filename);
+
+	str[size - 1] = '\0';
+
+	return str;
+}
+
+static bool Map_LoadTextureLayer(const char *filename, size_t layer) {
+	char *path = Map_GetTexturePath(filename);
+
+	int w, h;
+	void *image_data = ResourcesGL_LoadImageFromFile(path, &w, &h, 4);
+
+	free(path);
+
+	if(!image_data) {
+		Log_Error("[Map] Failed to load texture: %s\n", filename);
+		return false;
+	}
+
+	glTexSubImage3D(
+			GL_TEXTURE_2D_ARRAY,
+			0, 
+			0, 0, layer,
+			w, h, 1,
+			GL_RGBA,
+			GL_UNSIGNED_BYTE,
+			image_data
+			);
+
+	free(image_data);
+	return true;
+}
+
+static bool Map_LoadTextures(Map *map, const MapHeader *header, fs_file *file) {
+	if(header->num_textures == 0) return true;
+
+	Map_CreateTextureArrayBuffer(map, header->num_textures);
+
+	size_t bytes = header->num_textures * sizeof(MapTextureString);
+	MapTextureString *textures = malloc(bytes);
+
+	fs_file_read(file, textures, bytes, NULL);
+
+	for(size_t i = 0; i < header->num_textures; i++) {
+		bool res = Map_LoadTextureLayer(textures[i].data, i);
+
+		if(!res) return false;
+	}
+
+	glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
+
+	return true;
+}
+
+static void Map_CreateTextureArrayBuffer(Map *map, size_t num_textures) {
+	glBindTexture(GL_TEXTURE_2D_ARRAY, map->textures);
+
+	glTexImage3D(
+			GL_TEXTURE_2D_ARRAY,
+			0,
+			GL_RGBA,
+			MAP_TEXTURE_SIZE,
+			MAP_TEXTURE_SIZE,
+			num_textures,
+			0,
+			GL_RGBA,
+			GL_UNSIGNED_BYTE,
+			NULL
+			);
+
+	glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_REPEAT);
 }
 
 static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file) {

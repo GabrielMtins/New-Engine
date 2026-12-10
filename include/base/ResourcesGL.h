@@ -42,6 +42,8 @@ GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources);
 
 ModelID ResourcesGL_GetAvailModel(ResourcesGL *resources);
 
+void * ResourcesGL_LoadImageFromFile(const char *filename, int *w, int *h, int channels);
+
 bool ResourcesGL_LoadTextureFromFile(GLuint texture, const char *filename);
 
 bool ResourcesGL_LoadTextureFromMem(GLuint texture, const void *data, size_t size);
