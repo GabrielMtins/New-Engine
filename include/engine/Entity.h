@@ -12,9 +12,9 @@ typedef enum HitboxType {
 
 typedef enum EntityType {
 	ENTITY_NONE = 0,
-#define EXPAND_AS_ENUM(type, ...) type,
-FOR_ENTITY_TYPE(EXPAND_AS_ENUM)
-#undef EXPAND_AS_ENUM
+	#define EXPAND_AS_ENUM(type, ...) type,
+	FOR_ENTITY_TYPE(EXPAND_AS_ENUM)
+	#undef EXPAND_AS_ENUM
 } EntityType;
 
 struct Game;

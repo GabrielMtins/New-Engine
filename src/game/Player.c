@@ -5,8 +5,12 @@ void Player_Create(Game *game, Entity *entity) {
 	(void) game;
 	(void) entity;
 
+	entity->position = (vec3s) {{
+		0.0f, 1.0f, 2.0f
+	}};
+
 	entity->hitbox.aabb = (Hitbox) {
-		{{0.0f, 0.0f, -6.0f}},
+		GLMS_VEC3_ZERO,
 		{{0.5f, 1.0f, 0.5f}}
 	};
 
@@ -45,7 +49,7 @@ void Player_Update(Game *game, Entity *entity, float dt) {
 	}
 
 	entity->velocity = glms_normalize(entity->velocity);
-	entity->velocity = glms_vec3_scale(entity->velocity, 4.0f);
+	entity->velocity = glms_vec3_scale(entity->velocity, 1.0f);
 
 	mat4s view = glms_mat4_identity();
 

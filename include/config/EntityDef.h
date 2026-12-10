@@ -2,6 +2,7 @@
 #define ENTITY_DEF_H
 
 #include <stdint.h>
+#include <cglm/struct.h>
 
 typedef struct EntityID {
 	uint16_t index;

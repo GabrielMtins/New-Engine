@@ -2,10 +2,7 @@
 
 #include <ccd/ccd.h>
 
-typedef struct Polyhedron {
-	const vec3s *points;
-	size_t num_points;
-} Polyhedron;
+#define CCDVEC3_TO_VEC3S(vec) (vec3s){{(vec).v[0], (vec).v[1], (vec).v[2]}}
 
 static ccd_t ccd_box_polyhedron;
 static ccd_t ccd_box_box;
@@ -23,13 +20,13 @@ void Collision_Init(void) {
 
 	ccd_box_polyhedron.support1 = AABB_Support;
 	ccd_box_polyhedron.support2 = Polyhedron_Support;
-	ccd_box_polyhedron.max_iterations = 10;
-	ccd_box_polyhedron.epa_tolerance = 0.01f;
+	ccd_box_polyhedron.max_iterations = 100;
+	ccd_box_polyhedron.epa_tolerance = 0.0001;
 
 	ccd_box_box.support1 = AABB_Support;
 	ccd_box_box.support2 = AABB_Support;
 	ccd_box_box.max_iterations = 10;
-	ccd_box_polyhedron.epa_tolerance = 0.01f;
+	//ccd_box_polyhedron.epa_tolerance = 0.01f;
 }
 
 bool Collision_Test2AABB(const Hitbox *a, const Hitbox *b) {
@@ -41,8 +38,8 @@ bool Collision_Test2AABB(const Hitbox *a, const Hitbox *b) {
 	return true;
 }
 
-bool Collision_TestAABBPolyhedron(const Hitbox *aabb, const vec3s *points, size_t num_points) {
-	return ccdGJKIntersect(aabb, &(Polyhedron){points, num_points}, &ccd_box_polyhedron);
+bool Collision_TestAABBPolyhedron(const Hitbox *aabb, const Polyhedron *polyhedron) {
+	return ccdGJKIntersect(aabb, polyhedron, &ccd_box_polyhedron);
 }
 
 bool Collision_Separate2AABB(const Hitbox *a, const Hitbox *b, vec3s *translate) {
@@ -59,16 +56,35 @@ bool Collision_Separate2AABB(const Hitbox *a, const Hitbox *b, vec3s *translate)
 	return true;
 }
 
-bool Collision_SeparateAABBPolyhedron(const Hitbox *aabb, const vec3s *points, size_t num_points, vec3s *translate) {
-	ccd_vec3_t sep;
+bool Collision_SeparateAABBPolyhedron(const Hitbox *aabb, const Polyhedron *polyhedron, vec3s *translate) {
+	ccd_vec3_t pos, dir;
+	ccd_real_t depth;
 
-	if(ccdGJKSeparate(aabb, &(Polyhedron){points, num_points}, &ccd_box_polyhedron, &sep) != 0) {
-		return false;
+	int res = ccdGJKPenetration(aabb, polyhedron, &ccd_box_polyhedron, &depth, &dir, &pos);
+
+	if(res != 0) return false;
+
+	if(!isnan(dir.v[0])) {
+		*translate = glms_vec3_scale(CCDVEC3_TO_VEC3S(dir), -depth);
+		return true;
 	}
 
-	for(int i = 0; i < 3; i++) {
-		translate->raw[i] = -sep.v[i] * 1.01f;
+	vec3s point = CCDVEC3_TO_VEC3S(pos);
+	float closest_distance = 100.0f;
+	vec3s closest_normal;
+
+	for(size_t i = 0; i < polyhedron->num_planes; i++) {
+		vec4s plane = polyhedron->planes[i];
+
+		float distance = fabsf(glm_vec3_dot(plane.raw, point.raw) - plane.w);
+
+		if(i == 0 || distance < closest_distance) {
+			closest_normal = glms_vec3_make(plane.raw);
+			closest_distance = distance;
+		}
 	}
+
+	*translate = glms_vec3_scale(closest_normal, depth * 1.01f);
 
 	return true;
 }
@@ -88,11 +104,7 @@ static void AABB_Support(const void *obj, const ccd_vec3_t *ccd_dir, ccd_vec3_t 
 static void Polyhedron_Support(const void *obj, const ccd_vec3_t *ccd_dir, ccd_vec3_t *vec) {
 	const Polyhedron *p = obj;
 
-	vec3s dir = {{
-		ccdVec3X(ccd_dir),
-		ccdVec3Y(ccd_dir),
-		ccdVec3Z(ccd_dir),
-	}};
+	vec3s dir = CCDVEC3_TO_VEC3S(*ccd_dir);
 
 	float max_value = glms_dot(p->points[0], dir);
 	vec3s max_point = p->points[0];

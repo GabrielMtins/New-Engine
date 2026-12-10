@@ -104,11 +104,17 @@ static void Physics_TestCollisionPairAABBBrush(Scene *scene, Entity *entity, siz
 		return;
 	}
 
-	size_t num_points = brush_data->num_points;
-	const vec3s *points = &Arena_Get(scene->map.points, brush_data->point_start);
+	Polyhedron polyhedron = {
+		.points = &Arena_Get(scene->map.points, brush_data->point_start),
+		.num_points = brush_data->num_points,
+
+		.planes = &Arena_Get(scene->map.planes, brush_data->plane_start),
+		.num_planes = brush_data->num_planes,
+	};
+
 	vec3s sep;
 
-	if(!Collision_SeparateAABBPolyhedron(&entity->hitbox.aabb, points, num_points, &sep)) {
+	if(!Collision_SeparateAABBPolyhedron(&entity->hitbox.aabb, &polyhedron, &sep)) {
 		return;
 	}
 

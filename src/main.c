@@ -3,9 +3,6 @@
 
 #include "engine/Game.h"
 
-// TODO
-// - 2d rendering (something like sdl_renderer but simpler)
-
 static Game game = {0};
 
 int main(void) {
