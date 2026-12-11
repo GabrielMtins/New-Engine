@@ -4,9 +4,13 @@
 #include "config/EntityDef.h"
 
 #define FOR_DEFAULT_ENTITY_TYPE(DO) \
-	DO(ENTITY_WORLDSPAWN, int worldspawn, Worldspawn_Create, Default_Update)
+	DO(ENTITY_WORLDSPAWN, Entity_NullStruct, Worldspawn_Create, Entity_NullUpdate)
 
 #define FOR_DEFAULT_ENTITY_PARSE(DO) \
-	DO(ENTITY_WORLDSPAWN, "worldspawn", DEFAULT_PARSING_TABLE)
+	DO("worldspawn", ENTITY_WORLDSPAWN, DEFAULT_PARSING_TABLE)
+
+typedef struct FuncBrush {
+	float height;
+} FuncBrush;
 
 #endif

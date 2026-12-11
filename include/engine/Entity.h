@@ -3,6 +3,15 @@
 
 #include "base/Global.h"
 #include "base/Collision.h"
+#include "base/StringArena.h"
+
+#define Entity_NullStruct int : 0
+
+typedef struct EntityID {
+	uint16_t index;
+	uint16_t generation;
+} EntityID;
+
 #include "config/EntityDef.h"
 #include "engine/DefaultEntities.h"
 
@@ -26,6 +35,9 @@ typedef struct Entity {
 	EntityID id;
 	EntityType type;
 
+	StringArenaIndex name;
+	StringArenaIndex target_string;
+
 	struct {
 		HitboxType type;
 
@@ -44,18 +56,19 @@ typedef struct Entity {
 	vec3s velocity;
 
 	union {
+		int none;
 		#define EXPAND_AS_UNION(type, prop, ...) prop;
+		FOR_DEFAULT_ENTITY_TYPE(EXPAND_AS_UNION)
 		FOR_ENTITY_TYPE(EXPAND_AS_UNION)
 		#undef EXPAND_AS_UNION
-		int none;
 	};
 } Entity;
 
 #define EXPAND_AS_FUNC_DECLARATION(type, prop, create, update) \
 	void create(struct Game *game, Entity *entity); \
 	void update(struct Game *game, Entity *entity, float dt);
-FOR_ENTITY_TYPE(EXPAND_AS_FUNC_DECLARATION)
 FOR_DEFAULT_ENTITY_TYPE(EXPAND_AS_FUNC_DECLARATION)
+FOR_ENTITY_TYPE(EXPAND_AS_FUNC_DECLARATION)
 #undef EXPAND_AS_FUNC_DECLARATION
 
 bool Entity_IsValid(const Entity *entity);

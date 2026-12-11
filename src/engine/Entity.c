@@ -41,12 +41,12 @@ void Entity_Update(Game *game, Entity *entity, float dt) {
 
 // DEFAULT FUNCTIONS
 
-void Default_Create(Game *game, Entity *entity) {
+void Entity_NullCreate(Game *game, Entity *entity) {
 	(void) game;
 	(void) entity;
 }
 
-void Default_Update(Game *game, Entity *entity, float dt) {
+void Entity_NullUpdate(Game *game, Entity *entity, float dt) {
 	(void) game;
 	(void) entity;
 	(void) dt;

@@ -9,9 +9,16 @@ static const char *str_type_names[] = {
 };
 #undef EXPAND_AS_STRING
 
+#define DEFAULT_PARSING_TABLE(DO) 
+
+#define PARSE_VEC3(map, def, key, value) Parser_GetEntityValueVec3(map, def, key, &(value))
+#define PARSE_STRINDEX(map, def, key, value) Parser_GetEntityValue(map, def, key, &(value))
+#define PARSE_FLOAT(map, def, key, value) Parser_GetEntityFloat(map, def, key, &(value))
+
 static void Parser_ParseEntity(Game *game, const Map *map, const MapEntityDef *def);
 static void Parser_ParseDefaultValues(Entity *entity, const Map *map, const MapEntityDef *def);
 static EntityType Parser_GetEntityType(const Map *map, const MapEntityDef *def);
+static bool Parser_GetEntityValueFloat(const Map *map, const MapEntityDef *entity, const char *key, float *out);
 static bool Parser_GetEntityValueVec3(const Map *map, const MapEntityDef *entity, const char *key, vec3s *out);
 static const char * Parser_GetEntityValueStr(const Map *map, const MapEntityDef *entity, const char *key);
 static bool Parser_GetEntityValue(const Map *map, const MapEntityDef *entity, const char *key, StringArenaIndex *out);
@@ -45,7 +52,9 @@ static void Parser_ParseEntity(Game *game, const Map *map, const MapEntityDef *d
 }
 
 static void Parser_ParseDefaultValues(Entity *entity, const Map *map, const MapEntityDef *def) {
-	Parser_GetEntityValueVec3(map, def, "origin", &entity->position);
+	PARSE_VEC3(map, def, "origin", entity->position);
+	PARSE_STRINDEX(map, def, "target", entity->target_string);
+	PARSE_STRINDEX(map, def, "name", entity->name);
 }
 
 static EntityType Parser_GetEntityType(const Map *map, const MapEntityDef *def) {
@@ -56,7 +65,7 @@ static EntityType Parser_GetEntityType(const Map *map, const MapEntityDef *def) 
 		return ENTITY_NONE;
 	}
 
-	#define EXPAND_AS_IF_RETURN(id, klassname, ...) if(strcmp(classname, klassname) == 0) return id;
+	#define EXPAND_AS_IF_RETURN(klassname, id, ...) if(strcmp(classname, klassname) == 0) return id;
 	FOR_ENTITY_PARSE(EXPAND_AS_IF_RETURN)
 	FOR_DEFAULT_ENTITY_PARSE(EXPAND_AS_IF_RETURN)
 	#undef EXPAND_AS_IF_RETURN
@@ -66,24 +75,24 @@ static EntityType Parser_GetEntityType(const Map *map, const MapEntityDef *def) 
 	return ENTITY_NONE;
 }
 
+static bool Parser_GetEntityValueFloat(const Map *map, const MapEntityDef *entity, const char *key, float *out) {
+	const char *str = Parser_GetEntityValueStr(map, entity, key);
+
+	if(!str) return false;
+
+	return sscanf(str, "%f", out) == 1;
+}
+
 static bool Parser_GetEntityValueVec3(const Map *map, const MapEntityDef *entity, const char *key, vec3s *out) {
 	const char *str = Parser_GetEntityValueStr(map, entity, key);
 
 	if(!str) return false;
 
-	vec3s point;
-
-	int res = sscanf(
+	return sscanf(
 			str,
 			"%f %f %f",
-			&point.x, &point.y, &point.z
-		  );
-
-	if(res != 3) return false;
-
-	*out = point;
-
-	return true;
+			&out->x, &out->y, &out->z
+		  ) == 3;
 }
 
 static const char * Parser_GetEntityValueStr(const Map *map, const MapEntityDef *entity, const char *key) {

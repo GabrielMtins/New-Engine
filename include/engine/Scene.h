@@ -24,6 +24,8 @@ Entity * Scene_AddEntity(struct Game *game, EntityType type);
 
 Entity * Scene_GetEntity(Scene *scene, EntityID id);
 
+const char * Scene_GetString(const Scene *scene, StringArenaIndex id);
+
 bool Scene_ParseEntities(struct Game *game);
 
 #endif

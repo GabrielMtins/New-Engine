@@ -12,6 +12,8 @@ void StringArena_Free(StringArena *arena) {
 
 void StringArena_Init(StringArena *arena) {
 	StringArena_Free(arena);
+
+	StringArena_Insert(arena, "NULL");
 }
 
 bool StringArena_Find(const StringArena *arena, const char *str, size_t *offset) {

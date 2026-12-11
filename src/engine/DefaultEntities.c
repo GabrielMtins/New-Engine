@@ -1,4 +1,4 @@
-#include "engine/DefaultEntities.h"
+#include "engine/Entity.h"
 #include "engine/Game.h"
 
 void Worldspawn_Create(Game *game, Entity *entity) {

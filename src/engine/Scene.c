@@ -33,6 +33,10 @@ Entity * Scene_GetEntity(Scene *scene, EntityID id) {
 	return entity;
 }
 
+const char * Scene_GetString(const Scene *scene, StringArenaIndex id) {
+	return StringArena_Get(&scene->map.string_arena, id);
+}
+
 static Entity * Scene_FindFreeEntity(Scene *scene) {
 	assert(!Arena_IsFull(scene->entities));
 
