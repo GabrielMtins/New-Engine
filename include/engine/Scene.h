@@ -18,6 +18,8 @@ typedef struct Scene {
 	Map map;
 } Scene;
 
+bool Scene_LoadMap(struct Game *game, const char *filename);
+
 EntityID Scene_AddEntity(struct Game *game, EntityType type);
 
 #endif

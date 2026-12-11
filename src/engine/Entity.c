@@ -1,5 +1,6 @@
 #include "engine/Entity.h"
 #include "engine/Game.h"
+#include "engine/DefaultEntities.h"
 
 bool Entity_IsValid(const Entity *entity) {
 	return entity->type != ENTITY_NONE;
@@ -18,6 +19,10 @@ void Entity_Create(Game *game, Entity *entity, EntityType type) {
 	#define EXPAND_AS_CASE(id, prop, create, ...) case id: create(game, entity); break;
 	switch(type) {
 		FOR_ENTITY_TYPE(EXPAND_AS_CASE)
+
+		case ENTITY_WORLDSPAWN:
+			Worldspawn_Create(game, entity);
+			break;
 
 		default:
 			break;

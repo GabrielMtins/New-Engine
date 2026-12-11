@@ -3,6 +3,18 @@
 
 static Entity * Scene_FindFreeEntity(Scene *scene);
 
+bool Scene_LoadMap(Game *game, const char *filename) {
+	Scene *scene = &game->scene;
+
+	if(!Map_Load(&scene->map, filename)) {
+		return false;
+	}
+
+	Scene_AddEntity(game, ENTITY_WORLDSPAWN);
+
+	return true;
+}
+
 EntityID Scene_AddEntity(Game *game, EntityType type) {
 	Entity *avail = Scene_FindFreeEntity(&game->scene);
 

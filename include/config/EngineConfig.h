@@ -20,6 +20,8 @@
 #define MAP_MAX_LIGHTMAP_BYTE_SIZE (1 << 24)
 #define MAP_TEXTURE_SIZE 64
 
+#define STRING_ARENA_MAX_SIZE (1 << 16)
+
 #define SCENE_MAX_ENTITIES 1024
 
 #endif

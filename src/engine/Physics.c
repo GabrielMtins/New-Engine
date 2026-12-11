@@ -44,6 +44,9 @@ static void Physics_TestCollisionPair(const Scene *scene, Entity *entity, Entity
 		case HITBOX_MAP:
 			Physics_TestCollisionPairAABBMap(scene, entity, other);
 			break;
+
+		default:
+			break;
 	}
 }
 

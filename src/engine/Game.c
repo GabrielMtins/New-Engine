@@ -5,8 +5,6 @@
 #include <stdio.h>
 
 
-GLuint floor_texture;
-
 bool Game_Init(Game *game) {
 	if(!ContextSDL_Init(&game->ctx)) {
 		return false;
@@ -37,18 +35,14 @@ bool Game_Init(Game *game) {
 	glEnable(GL_CULL_FACE);
 	glCullFace(GL_BACK);
 
-	Map_Load(&game->scene.map, "test.bnf");
-	//Map_Load(&game->scene.map, "test.bin");
-
-	floor_texture = ResourcesGL_GetAvailTexture(&game->resources);
-
-	ResourcesGL_LoadTextureFromFile(floor_texture, "./floor.png");
+	if(!Scene_LoadMap(game, "test.bnf")) {
+		return false;
+	}
 
 	Scene_AddEntity(game, ENTITY_PLAYER);
 
-	Entity *other = &Arena_Get(game->scene.entities, Scene_AddEntity(game, 2).index);
+	Entity *other = &Arena_Get(game->scene.entities, Scene_AddEntity(game, ENTITY_WORLDSPAWN).index);
 
-	other->hitbox.type = HITBOX_MAP;
 	other->hitbox.layer = 1;
 	other->hitbox.mask = 1;
 
@@ -66,11 +60,6 @@ void Game_Loop(Game *game) {
 	Renderer_RenderClear();
 
 	Renderer_BeginMapRendering(&game->renderer, &game->scene.map);
-
-	/*
-	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, floor_texture);
-	*/
 
 	Renderer_RenderMapModel(&game->renderer, &game->scene.map, 0, glms_mat4_identity());
 

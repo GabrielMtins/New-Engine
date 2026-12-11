@@ -6,12 +6,14 @@
 #include "config/EntityDef.h"
 
 typedef enum HitboxType {
-	HITBOX_AABB = 0,
+	HITBOX_NONE = 0,
+	HITBOX_AABB,
 	HITBOX_MAP,
 } HitboxType;
 
 typedef enum EntityType {
 	ENTITY_NONE = 0,
+	ENTITY_WORLDSPAWN,
 	#define EXPAND_AS_ENUM(type, ...) type,
 	FOR_ENTITY_TYPE(EXPAND_AS_ENUM)
 	#undef EXPAND_AS_ENUM

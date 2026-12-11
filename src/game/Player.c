@@ -6,7 +6,7 @@ void Player_Create(Game *game, Entity *entity) {
 	(void) entity;
 
 	entity->position = (vec3s) {{
-		0.0f, 1.0f, 2.0f
+		0.0f, 1.0f, 3.0f
 	}};
 
 	entity->hitbox.aabb = (Hitbox) {
@@ -14,6 +14,7 @@ void Player_Create(Game *game, Entity *entity) {
 		{{0.5f, 1.0f, 0.5f}}
 	};
 
+	entity->hitbox.type = HITBOX_AABB;
 	entity->hitbox.layer = 1;
 	entity->hitbox.mask = 1;
 	entity->hitbox.weight = 1.0f;
