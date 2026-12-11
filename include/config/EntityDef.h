@@ -18,4 +18,11 @@ typedef union Player {
 	vec3s view_rotations;
 } Player;
 
+enum InputId {
+	INPUT_FORWARD,
+	INPUT_BACK,
+	INPUT_LEFT,
+	INPUT_RIGHT,
+};
+
 #endif

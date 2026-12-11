@@ -5,6 +5,7 @@
 #include "base/Arena.h"
 #include "engine/Entity.h"
 #include "engine/RenderSystem.h"
+#include "engine/InputSystem.h"
 
 #include "base/Map.h"
 
@@ -19,6 +20,7 @@ typedef struct Scene {
 	EntityId player_id;
 
 	RenderSystem render_system;
+	InputSystem input_system;
 
 	Map map;
 } Scene;

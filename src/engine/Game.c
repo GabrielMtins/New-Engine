@@ -37,6 +37,8 @@ bool Game_Init(Game *game) {
 		return false;
 	}
 
+	InputSystem_AddInputKey(&game->scene.input_system, INPUT_FORWARD, SDL_SCANCODE_W);
+
 
 	//Scene_AddEntity(game, ENTITY_PLAYER);
 
@@ -53,6 +55,7 @@ void Game_Loop(Game *game) {
 
 	float dt = 0.006f;
 
+	InputSystem_Update(&game->scene.input_system, &game->ctx);
 	Scene_ConstructNewEntities(game);
 	Scene_Update(&game->scene, dt);
 
