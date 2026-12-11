@@ -20,6 +20,10 @@ typedef struct Scene {
 
 bool Scene_LoadMap(struct Game *game, const char *filename);
 
-EntityID Scene_AddEntity(struct Game *game, EntityType type);
+Entity * Scene_AddEntity(struct Game *game, EntityType type);
+
+Entity * Scene_GetEntity(Scene *scene, EntityID id);
+
+bool Scene_ParseEntities(struct Game *game);
 
 #endif

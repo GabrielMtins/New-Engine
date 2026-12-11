@@ -39,9 +39,10 @@ bool Game_Init(Game *game) {
 		return false;
 	}
 
-	Scene_AddEntity(game, ENTITY_PLAYER);
 
-	Entity *other = &Arena_Get(game->scene.entities, Scene_AddEntity(game, ENTITY_WORLDSPAWN).index);
+	//Scene_AddEntity(game, ENTITY_PLAYER);
+
+	Entity *other = &Arena_Front(game->scene.entities);
 
 	other->hitbox.layer = 1;
 	other->hitbox.mask = 1;

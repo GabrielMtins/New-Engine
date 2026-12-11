@@ -4,6 +4,7 @@
 #include "base/Global.h"
 #include "base/Collision.h"
 #include "config/EntityDef.h"
+#include "engine/DefaultEntities.h"
 
 typedef enum HitboxType {
 	HITBOX_NONE = 0,
@@ -13,8 +14,8 @@ typedef enum HitboxType {
 
 typedef enum EntityType {
 	ENTITY_NONE = 0,
-	ENTITY_WORLDSPAWN,
 	#define EXPAND_AS_ENUM(type, ...) type,
+	FOR_DEFAULT_ENTITY_TYPE(EXPAND_AS_ENUM)
 	FOR_ENTITY_TYPE(EXPAND_AS_ENUM)
 	#undef EXPAND_AS_ENUM
 } EntityType;
@@ -54,6 +55,7 @@ typedef struct Entity {
 	void create(struct Game *game, Entity *entity); \
 	void update(struct Game *game, Entity *entity, float dt);
 FOR_ENTITY_TYPE(EXPAND_AS_FUNC_DECLARATION)
+FOR_DEFAULT_ENTITY_TYPE(EXPAND_AS_FUNC_DECLARATION)
 #undef EXPAND_AS_FUNC_DECLARATION
 
 bool Entity_IsValid(const Entity *entity);

@@ -11,6 +11,7 @@
 #include <cglm/struct.h>
 
 #define Log_Print(...) fprintf(stdout, __VA_ARGS__)
+#define Log_Warning(...) fprintf(stdout, __VA_ARGS__)
 #define Log_Error(...) fprintf(stderr, __VA_ARGS__)
 
 // Safe free, checks if x is null before calling free

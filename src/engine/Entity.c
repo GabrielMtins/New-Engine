@@ -19,10 +19,7 @@ void Entity_Create(Game *game, Entity *entity, EntityType type) {
 	#define EXPAND_AS_CASE(id, prop, create, ...) case id: create(game, entity); break;
 	switch(type) {
 		FOR_ENTITY_TYPE(EXPAND_AS_CASE)
-
-		case ENTITY_WORLDSPAWN:
-			Worldspawn_Create(game, entity);
-			break;
+		FOR_DEFAULT_ENTITY_TYPE(EXPAND_AS_CASE)
 
 		default:
 			break;
@@ -34,9 +31,23 @@ void Entity_Update(Game *game, Entity *entity, float dt) {
 	#define EXPAND_AS_CASE(id, prop, create, update) case id: update(game, entity, dt); break;
 	switch(entity->type) {
 		FOR_ENTITY_TYPE(EXPAND_AS_CASE);
+		FOR_DEFAULT_ENTITY_TYPE(EXPAND_AS_CASE)
 
 		default:
 			break;
 	}
 	#undef EXPAND_AS_CASE
+}
+
+// DEFAULT FUNCTIONS
+
+void Default_Create(Game *game, Entity *entity) {
+	(void) game;
+	(void) entity;
+}
+
+void Default_Update(Game *game, Entity *entity, float dt) {
+	(void) game;
+	(void) entity;
+	(void) dt;
 }

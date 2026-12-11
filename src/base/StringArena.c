@@ -60,3 +60,7 @@ size_t StringArena_InsertN(StringArena *arena, const char *str, size_t len) {
 
 	return offset;
 }
+
+const char * StringArena_Get(const StringArena *arena, size_t offset) {
+	return arena->data + offset;
+}

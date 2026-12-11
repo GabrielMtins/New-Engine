@@ -10,17 +10,27 @@ bool Scene_LoadMap(Game *game, const char *filename) {
 		return false;
 	}
 
-	Scene_AddEntity(game, ENTITY_WORLDSPAWN);
+	Scene_ParseEntities(game);
 
 	return true;
 }
 
-EntityID Scene_AddEntity(Game *game, EntityType type) {
+Entity * Scene_AddEntity(Game *game, EntityType type) {
 	Entity *avail = Scene_FindFreeEntity(&game->scene);
 
 	Entity_Create(game, avail, type);
 
-	return avail->id;
+	return avail;
+}
+
+Entity * Scene_GetEntity(Scene *scene, EntityID id) {
+	if(id.index >= Arena_MaxSize(scene->entities)) return NULL;
+
+	Entity *entity = &Arena_Get(scene->entities, id.index);
+
+	if(entity->id.generation != id.generation) return NULL;
+
+	return entity;
 }
 
 static Entity * Scene_FindFreeEntity(Scene *scene) {

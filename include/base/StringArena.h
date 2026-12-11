@@ -14,6 +14,8 @@
 // This is useful to compare strings fast: you can just compare the positions of
 // both string in the string arena.
 
+typedef uint32_t StringArenaIndex;
+
 typedef struct StringArena {
 	char *data;
 	size_t *lens;
@@ -30,5 +32,7 @@ bool StringArena_FindN(const StringArena *arena, const char *str, size_t len, si
 size_t StringArena_Insert(StringArena *arena, const char *str);
 
 size_t StringArena_InsertN(StringArena *arena, const char *str, size_t len);
+
+const char * StringArena_Get(const StringArena *arena, size_t offset);
 
 #endif
