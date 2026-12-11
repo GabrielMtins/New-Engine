@@ -4,6 +4,12 @@
 
 #define TEXTURE_PATH_FORMAT "textures/%s.png"
 
+typedef struct MapEntityString {
+	const char *data;
+	size_t len;
+	size_t pos;
+} MapEntityString;
+
 typedef struct MapTextureString {
 	char data[64];
 } MapTextureString;
@@ -27,6 +33,7 @@ static char * Map_GetTexturePath(const char *filename);
 static bool Map_LoadTextureLayer(const char *filename, size_t layer);
 static bool Map_LoadTextures(Map *map, const MapHeader *header, fs_file *file);
 static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file);
+static bool Map_LoadEntities(Map *map, const MapHeader *header, fs_file *file);
 
 static void Map_BuildBuffers(Map *map);
 
@@ -101,6 +108,10 @@ bool Map_Load(Map *map, const char *filename) {
 	}
 
 	if(!Map_LoadTextures(map, &header, file)) {
+		return false;
+	}
+
+	if(!Map_LoadEntities(map, &header, file)) {
 		return false;
 	}
 
@@ -282,6 +293,27 @@ static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file) {
 			map->lightmap.height
 			);
 
+	return true;
+}
+
+static bool Map_LoadEntities(Map *map, const MapHeader *header, fs_file *file) {
+	char *str = malloc(header->entity_str_len + 1);
+	str[header->entity_str_len] = '\0';
+
+	fs_file_read(file, str, header->entity_str_len, NULL);
+
+	StringArena_Init(&map->string_arena);
+	Arena_Clear(map->entities);
+	Arena_Clear(map->kvpairs);
+
+	if(!Map_ParseEntityString(map, str)) {
+		Log_Error("[Map] Failed to parse entity data.\n");
+		free(str);
+
+		return false;
+	}
+
+	free(str);
 	return true;
 }
 

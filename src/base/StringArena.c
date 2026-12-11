@@ -1,47 +1,42 @@
 #include "base/StringArena.h"
 
+#include <stb_ds.h>
+
 void StringArena_Free(StringArena *arena) {
-	sfree(arena->data);
-	sfree(arena->lens);
+	arrfree(arena->data);
+	arrfree(arena->lens);
 
 	arena->data = NULL;
 	arena->lens = NULL;
-
-	arena->num_strings = 0;
-	arena->size = 0;
-	arena->capacity = 0;
 }
 
-void StringArena_Init(StringArena *arena, size_t capacity) {
+void StringArena_Init(StringArena *arena) {
 	StringArena_Free(arena);
-
-	arena->data = malloc(capacity);
-	arena->lens = malloc(capacity * sizeof(size_t));
-	arena->num_strings = 0;
-	arena->size = 0;
-	arena->capacity = capacity;
 }
 
-size_t StringArena_Find(const StringArena *arena, const char *str) {
-	return StringArena_FindN(arena, str, strlen(str));
+bool StringArena_Find(const StringArena *arena, const char *str, size_t *offset) {
+	return StringArena_FindN(arena, str, strlen(str), offset);
 }
 
-size_t StringArena_FindN(const StringArena *arena, const char *str, size_t len) {
+bool StringArena_FindN(const StringArena *arena, const char *str, size_t len, size_t *offset) {
 	const char *pos = arena->data;
 
-	for(size_t i = 0; i < arena->num_strings; i++) {
+	size_t num_strings = arrlen(arena->lens);
+
+	for(size_t i = 0; i < num_strings; i++) {
 		size_t current_len = arena->lens[i];
 
 		if(current_len == len) {
 			if(memcmp(pos, str, len) == 0) {
-				return (size_t) (pos - arena->data);
+				*offset = (size_t) (pos - arena->data);
+				return true;
 			}
 		}
 
 		pos += current_len + 1;
 	}
 
-	return arena->capacity;
+	return false;
 }
 
 size_t StringArena_Insert(StringArena *arena, const char *str) {
@@ -49,19 +44,19 @@ size_t StringArena_Insert(StringArena *arena, const char *str) {
 }
 
 size_t StringArena_InsertN(StringArena *arena, const char *str, size_t len) {
-	size_t index = StringArena_FindN(arena, str, len);
+	size_t offset;
 
-	if(index != arena->capacity) return index;
+	if(StringArena_FindN(arena, str, len, &offset)) {
+		return offset;
+	}
 
-	if(arena->size + len + 1 > arena->capacity) return arena->capacity;
+	offset = arrlen(arena->data);
 
-	arena->lens[arena->num_strings++] = len;
-	index = arena->size;
+	arrpush(arena->lens, len);
 
-	memcpy(arena->data + index, str, len);
-	arena->data[index + len] = '\0';
+	for(size_t i = 0; i < len; i++) arrpush(arena->data, str[i]);
 
-	arena->size += len + 1;
+	arrpush(arena->data, '\0');
 
-	return index;
+	return offset;
 }

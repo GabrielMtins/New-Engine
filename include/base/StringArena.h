@@ -9,7 +9,7 @@
 //
 // Use StringArena_Insert() to insert an arena to the header and it returns its
 // position. If the string is already on the string arena, it will return that
-// position instead.
+// position instead. So there are no duplicates.
 //
 // This is useful to compare strings fast: you can just compare the positions of
 // both string in the string arena.
@@ -17,19 +17,15 @@
 typedef struct StringArena {
 	char *data;
 	size_t *lens;
-
-	size_t num_strings;
-	size_t size;
-	size_t capacity;
 } StringArena;
 
-void StringArena_Init(StringArena *arena, size_t capacity);
+void StringArena_Init(StringArena *arena);
 
 void StringArena_Free(StringArena *arena);
 
-size_t StringArena_Find(const StringArena *arena, const char *str);
+bool StringArena_Find(const StringArena *arena, const char *str, size_t *offset);
 
-size_t StringArena_FindN(const StringArena *arena, const char *str, size_t len);
+bool StringArena_FindN(const StringArena *arena, const char *str, size_t len, size_t *offset);
 
 size_t StringArena_Insert(StringArena *arena, const char *str);
 

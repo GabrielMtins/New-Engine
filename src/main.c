@@ -6,6 +6,8 @@
 
 #include "base/StringArena.h"
 
+// TODO: add entity str parser to map file
+
 // TODO: add default entities (or at least skeletons for them), such as:
 // worldspawn, trigger_once, func_door etc
 

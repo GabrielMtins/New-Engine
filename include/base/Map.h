@@ -8,6 +8,7 @@
 #include "base/Global.h"
 #include "base/Collision.h"
 #include "base/ResourcesGL.h"
+#include "base/StringArena.h"
 
 typedef struct MapVertex {
 	vec3s pos;
@@ -43,6 +44,15 @@ typedef struct MapLightmap {
 	GLuint texture;
 } MapLightmap;
 
+typedef struct MapEntityDef {
+	uint32_t pair_start;
+	uint32_t num_pairs;
+} MapEntityDef;
+
+typedef struct MapKeyValue {
+	uint32_t key, value; // pos in the string arena
+} MapKeyValue;
+
 typedef struct Map {
 	Arena_Declare(MapModelData, model_data, MAP_MAX_MODELS);
 	Arena_Declare(MapBrushData, brush_data, MAP_MAX_BRUSHES);
@@ -50,6 +60,11 @@ typedef struct Map {
 	Arena_Declare(vec3s, points, MAP_MAX_POINTS);
 	Arena_Declare(MapVertex, vertices, MAP_MAX_VERTICES);
 	Arena_Declare(uint32_t, indices, MAP_MAX_INDICES);
+
+	StringArena string_arena;
+
+	Arena_Declare(MapEntityDef, entities, MAP_MAX_ENTITIES);
+	Arena_Declare(MapKeyValue, kvpairs, MAP_MAX_KVPAIRS);
 
 	MapLightmap lightmap;
 
@@ -64,6 +79,8 @@ void Map_Init(Map *map, ResourcesGL *resources);
 bool Map_Load(Map *map, const char *filename);
 
 void Map_Draw(const Map *map, size_t model_index);
+
+bool Map_ParseEntityString(Map *map, const char *entity_str);
 
 Polyhedron Map_GetBrushPolyhedron(const Map *map, size_t brush_index);
 
