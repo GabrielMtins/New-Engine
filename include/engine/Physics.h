@@ -1,8 +1,9 @@
 #ifndef PHYSICS_H
 #define PHYSICS_H
 
-#include "engine/Scene.h"
+#include "base/Map.h"
+#include "engine/Entity.h"
 
-void Physics_MoveEntities(Scene *scene, float dt);
+void Physics_MoveEntities(const Map *map, EntityArena *entities, float dt);
 
 #endif

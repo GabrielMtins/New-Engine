@@ -16,6 +16,9 @@ void Entity_Create(Game *game, Entity *entity, EntityType type) {
 	entity->id.generation++;
 	entity->type = type;
 
+	entity->render_obj.model_matrix = glms_mat4_identity();
+	entity->render_obj.old_model_matrix = glms_mat4_identity();
+
 	#define EXPAND_AS_CASE(id, prop, create, ...) case id: create(game, entity); break;
 	switch(type) {
 		FOR_ENTITY_TYPE(EXPAND_AS_CASE)

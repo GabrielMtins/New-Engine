@@ -10,6 +10,8 @@
 #include "base/ResourcesGL.h"
 #include "base/StringArena.h"
 
+typedef uint32_t MapModelId;
+
 typedef struct MapVertex {
 	vec3s pos;
 	vec3s normal;

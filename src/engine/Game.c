@@ -55,14 +55,16 @@ void Game_Loop(Game *game) {
 
 	float dt = 0.006f;
 
-	Logic_UpdateEntities(game, dt);
-	Physics_MoveEntities(&game->scene, dt);
+	Scene_Update(game, dt);
 
 	Renderer_RenderClear();
 
+	Scene_Render(game);
+	/*
 	Renderer_BeginMapRendering(&game->renderer, &game->scene.map);
 
 	Renderer_RenderMapModel(&game->renderer, &game->scene.map, 0, glms_mat4_identity());
+	*/
 
 	Renderer_RenderPresent(&game->ctx);
 }

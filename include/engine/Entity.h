@@ -4,6 +4,9 @@
 #include "base/Global.h"
 #include "base/Collision.h"
 #include "base/StringArena.h"
+#include "base/Renderer.h"
+#include "base/ResourcesGL.h"
+#include "base/Map.h"
 
 #define Entity_NullStruct int : 0
 
@@ -42,7 +45,7 @@ typedef struct Entity {
 		HitboxType type;
 
 		union {
-			uint32_t model_id;
+			MapModelId model_id;
 			Hitbox aabb;
 		};
 
@@ -51,6 +54,8 @@ typedef struct Entity {
 
 		float weight;
 	} hitbox;
+
+	RenderObject render_obj;
 
 	vec3s position;
 	vec3s velocity;
@@ -63,6 +68,8 @@ typedef struct Entity {
 		#undef EXPAND_AS_UNION
 	};
 } Entity;
+
+Arena_DeclareArenaType(Entity, EntityArena, SCENE_MAX_ENTITIES);
 
 #define EXPAND_AS_FUNC_DECLARATION(type, prop, create, update) \
 	void create(struct Game *game, Entity *entity); \

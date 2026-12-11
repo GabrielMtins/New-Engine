@@ -3,6 +3,7 @@
 
 #include <string.h>
 #include <stddef.h>
+#include <stdlib.h>
 
 #define Arena_DeclareArenaType(basetype, name, size) \
 	typedef struct name { \
@@ -54,6 +55,12 @@
 	do { \
 		Arena_PushUnitialized(arena); \
 		memset(&Arena_Back(arena), 0, sizeof((arena).data[0])); \
+	} while(0)
+
+#define Arena_Sort(arena, cmp) \
+	do { \
+		if(Arena_IsEmpty(arena)) break; \
+		qsort((arena).data, (arena).len, sizeof((arena).data[0]), cmp); \
 	} while(0)
 
 #endif

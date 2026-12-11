@@ -56,11 +56,6 @@ void Player_Update(Game *game, Entity *entity, float dt) {
 	entity->player.view_rotations.x -= game->ctx.mouse_motion.y;
 	entity->player.view_rotations.y -= game->ctx.mouse_motion.x;
 
-	mat4s view = glms_mat4_identity();
-
-	view = glms_rotate_x(view, -entity->player.view_rotations.x);
-	view = glms_rotate_y(view, -entity->player.view_rotations.y);
-	view = glms_translate(view, glms_vec3_negate(Hitbox_GetCenter(&entity->hitbox.aabb)));
-
-	game->renderer.view3d = view;
+	game->scene.render_system.camera.position = Hitbox_GetCenter(&entity->hitbox.aabb);
+	game->scene.render_system.camera.rotations = entity->player.view_rotations;
 }

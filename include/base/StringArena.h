@@ -21,6 +21,8 @@ typedef struct StringArena {
 	size_t *lens;
 } StringArena;
 
+// TODO: change everything to StringArenaIndex
+
 void StringArena_Init(StringArena *arena);
 
 void StringArena_Free(StringArena *arena);

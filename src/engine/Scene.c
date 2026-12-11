@@ -1,5 +1,7 @@
 #include "engine/Scene.h"
 #include "engine/Game.h"
+#include "engine/Physics.h"
+#include "engine/Logic.h"
 
 static Entity * Scene_FindFreeEntity(Scene *scene);
 
@@ -15,7 +17,25 @@ bool Scene_LoadMap(Game *game, const char *filename) {
 	return true;
 }
 
-Entity * Scene_AddEntity(Game *game, EntityType type) {
+void Scene_Update(Game *game, float dt) {
+	Scene *scene = &game->scene;
+
+	Logic_UpdateEntities(game, dt);
+	Physics_MoveEntities(&scene->map, &scene->entities, dt);
+	RenderSystem_AddObjects(&game->scene.render_system, &game->scene.entities);
+}
+
+void Scene_Render(struct Game *game) {
+	RenderSystem_Render(&game->scene.render_system, game);
+}
+
+Entity * Scene_AddEntity(Scene *scene, EntityType type) {
+	Entity *avail = Scene_FindFreeEntity(scene);
+
+	return avail;
+}
+
+Entity * Scene_CreateEntity(Game *game, EntityType type) {
 	Entity *avail = Scene_FindFreeEntity(&game->scene);
 
 	Entity_Create(game, avail, type);
@@ -61,6 +81,7 @@ static Entity * Scene_FindFreeEntity(Scene *scene) {
 	memset(entity, 0, sizeof(Entity));
 
 	entity->id = old_id;
+	entity->id.generation++;
 
 	return avail;
 }

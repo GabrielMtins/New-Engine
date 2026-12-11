@@ -40,7 +40,7 @@ static void Parser_ParseEntity(Game *game, const Map *map, const MapEntityDef *d
 
 	if(type == ENTITY_NONE) return;
 
-	Entity *entity = Scene_AddEntity(game, type);
+	Entity *entity = Scene_CreateEntity(game, type);
 
 	Parser_ParseDefaultValues(entity, map, def);
 

@@ -5,7 +5,7 @@
 #include "base/Arena.h"
 #include "config/EngineConfig.h"
 
-typedef uint32_t ModelID;
+typedef uint32_t ResModelId;
 
 typedef struct Model {
 	GLuint vao;
@@ -40,7 +40,7 @@ GLuint ResourcesGL_GetAvailBO(ResourcesGL *resources);
 
 GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources);
 
-ModelID ResourcesGL_GetAvailModel(ResourcesGL *resources);
+ResModelId ResourcesGL_GetAvailModel(ResourcesGL *resources);
 
 void * ResourcesGL_LoadImageFromFile(const char *filename, int *w, int *h, int channels);
 

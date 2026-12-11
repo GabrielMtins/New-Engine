@@ -6,6 +6,25 @@
 #include "base/Model.h"
 #include "base/Map.h"
 
+typedef enum RenderObjectType {
+	RENDEROBJECT_NONE = 0,
+	RENDEROBJECT_MODEL,
+	RENDEROBJECT_MAP,
+	RENDEROBJECT_SPRITE2D,
+} RenderObjectType;
+
+typedef struct RenderObject {
+	RenderObjectType type;
+
+	union {
+		MapModelId map_model_id;
+		ResModelId res_model_id;
+	};
+
+	mat4s old_model_matrix;
+	mat4s model_matrix;
+} RenderObject;
+
 typedef struct BaseShaderConfig {
 	GLuint id;
 
@@ -35,7 +54,7 @@ void Renderer_RenderModel(Renderer *renderer, Model *model, index_t frame, mat4s
 
 void Renderer_BeginMapRendering(Renderer *renderer, Map *map);
 
-void Renderer_RenderMapModel(Renderer *renderer, Map *map, size_t model_index, mat4s model_matrix);
+void Renderer_RenderMapModel(Renderer *renderer, const Map *map, size_t model_index, mat4s model_matrix);
 
 void Renderer_RenderPresent(ContextSDL *ctx);
 

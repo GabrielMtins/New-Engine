@@ -88,7 +88,7 @@ void Renderer_BeginMapRendering(Renderer *renderer, Map *map) {
 	glBindVertexArray(map->vao);
 }
 
-void Renderer_RenderMapModel(Renderer *renderer, Map *map, size_t model_index, mat4s model_matrix) {
+void Renderer_RenderMapModel(Renderer *renderer, const Map *map, size_t model_index, mat4s model_matrix) {
 	glUniformMatrix4fv(
 			renderer->map_shader.u_model,
 			1, GL_FALSE,
