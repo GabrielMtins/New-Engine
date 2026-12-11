@@ -1,9 +1,7 @@
 #include "engine/Game.h"
 #include "base/Map.h"
 #include "engine/Physics.h"
-#include "engine/Logic.h"
 #include <stdio.h>
-
 
 bool Game_Init(Game *game) {
 	if(!ContextSDL_Init(&game->ctx)) {
@@ -55,7 +53,8 @@ void Game_Loop(Game *game) {
 
 	float dt = 0.006f;
 
-	Scene_Update(game, dt);
+	Scene_ConstructNewEntities(game);
+	Scene_Update(&game->scene, dt);
 
 	Renderer_RenderClear();
 

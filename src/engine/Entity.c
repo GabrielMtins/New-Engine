@@ -12,15 +12,12 @@ void Entity_UpdateHitbox(Entity *entity) {
 	entity->hitbox.aabb.position = entity->position;
 }
 
-void Entity_Create(Game *game, Entity *entity, EntityType type) {
-	entity->id.generation++;
-	entity->type = type;
-
+void Entity_Create(Game *game, Entity *entity) {
 	entity->render_obj.model_matrix = glms_mat4_identity();
 	entity->render_obj.old_model_matrix = glms_mat4_identity();
 
 	#define EXPAND_AS_CASE(id, prop, create, ...) case id: create(game, entity); break;
-	switch(type) {
+	switch(entity->type) {
 		FOR_ENTITY_TYPE(EXPAND_AS_CASE)
 		FOR_DEFAULT_ENTITY_TYPE(EXPAND_AS_CASE)
 
@@ -30,8 +27,8 @@ void Entity_Create(Game *game, Entity *entity, EntityType type) {
 	#undef EXPAND_AS_CASE
 }
 
-void Entity_Update(Game *game, Entity *entity, float dt) {
-	#define EXPAND_AS_CASE(id, prop, create, update) case id: update(game, entity, dt); break;
+void Entity_Update(struct Scene *scene, Entity *entity, float dt) {
+	#define EXPAND_AS_CASE(id, prop, create, update) case id: update(scene, entity, dt); break;
 	switch(entity->type) {
 		FOR_ENTITY_TYPE(EXPAND_AS_CASE);
 		FOR_DEFAULT_ENTITY_TYPE(EXPAND_AS_CASE)
@@ -49,8 +46,8 @@ void Entity_NullCreate(Game *game, Entity *entity) {
 	(void) entity;
 }
 
-void Entity_NullUpdate(Game *game, Entity *entity, float dt) {
-	(void) game;
+void Entity_NullUpdate(Scene *scene, Entity *entity, float dt) {
+	(void) scene;
 	(void) entity;
 	(void) dt;
 }

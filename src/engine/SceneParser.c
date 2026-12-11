@@ -15,7 +15,7 @@ static const char *str_type_names[] = {
 #define PARSE_STRINDEX(map, def, key, value) Parser_GetEntityValue(map, def, key, &(value))
 #define PARSE_FLOAT(map, def, key, value) Parser_GetEntityFloat(map, def, key, &(value))
 
-static void Parser_ParseEntity(Game *game, const Map *map, const MapEntityDef *def);
+static void Parser_ParseEntity(Scene *scene, const MapEntityDef *def);
 static void Parser_ParseDefaultValues(Entity *entity, const Map *map, const MapEntityDef *def);
 static EntityType Parser_GetEntityType(const Map *map, const MapEntityDef *def);
 static bool Parser_GetEntityValueFloat(const Map *map, const MapEntityDef *entity, const char *key, float *out);
@@ -23,26 +23,24 @@ static bool Parser_GetEntityValueVec3(const Map *map, const MapEntityDef *entity
 static const char * Parser_GetEntityValueStr(const Map *map, const MapEntityDef *entity, const char *key);
 static bool Parser_GetEntityValue(const Map *map, const MapEntityDef *entity, const char *key, StringArenaIndex *out);
 
-bool Scene_ParseEntities(Game *game) {
-	Scene *scene = &game->scene;
-
+bool Scene_ParseEntities(Scene *scene) {
 	const MapEntityDef *def;
 
 	Arena_ForEach(def, scene->map.entities) {
-		Parser_ParseEntity(game, &scene->map, def);
+		Parser_ParseEntity(scene, def);
 	}
 
 	return true;
 }
 
-static void Parser_ParseEntity(Game *game, const Map *map, const MapEntityDef *def) {
-	EntityType type = Parser_GetEntityType(map, def);
+static void Parser_ParseEntity(Scene *scene, const MapEntityDef *def) {
+	EntityType type = Parser_GetEntityType(&scene->map, def);
 
 	if(type == ENTITY_NONE) return;
 
-	Entity *entity = Scene_CreateEntity(game, type);
+	Entity *entity = Scene_AddEntity(scene, type);
 
-	Parser_ParseDefaultValues(entity, map, def);
+	Parser_ParseDefaultValues(entity, &scene->map, def);
 
 	switch(type) {
 		default:

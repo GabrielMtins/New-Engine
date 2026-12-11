@@ -10,10 +10,10 @@
 
 #define Entity_NullStruct int : 0
 
-typedef struct EntityID {
+typedef struct EntityId {
 	uint16_t index;
 	uint16_t generation;
-} EntityID;
+} EntityId;
 
 #include "config/EntityDef.h"
 #include "engine/DefaultEntities.h"
@@ -33,9 +33,10 @@ typedef enum EntityType {
 } EntityType;
 
 struct Game;
+struct Scene;
 
 typedef struct Entity {
-	EntityID id;
+	EntityId id;
 	EntityType type;
 
 	StringArenaIndex name;
@@ -73,7 +74,7 @@ Arena_DeclareArenaType(Entity, EntityArena, SCENE_MAX_ENTITIES);
 
 #define EXPAND_AS_FUNC_DECLARATION(type, prop, create, update) \
 	void create(struct Game *game, Entity *entity); \
-	void update(struct Game *game, Entity *entity, float dt);
+	void update(struct Scene *scene, Entity *entity, float dt);
 FOR_DEFAULT_ENTITY_TYPE(EXPAND_AS_FUNC_DECLARATION)
 FOR_ENTITY_TYPE(EXPAND_AS_FUNC_DECLARATION)
 #undef EXPAND_AS_FUNC_DECLARATION
@@ -82,8 +83,8 @@ bool Entity_IsValid(const Entity *entity);
 
 void Entity_UpdateHitbox(Entity *entity);
 
-void Entity_Create(struct Game *game, Entity *entity, EntityType type);
+void Entity_Create(struct Game *game, Entity *entity);
 
-void Entity_Update(struct Game *game, Entity *entity, float dt);
+void Entity_Update(struct Scene *scene, Entity *entity, float dt);
 
 #endif

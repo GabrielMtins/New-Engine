@@ -20,7 +20,7 @@ void Player_Create(Game *game, Entity *entity) {
 	entity->hitbox.weight = 1.0f;
 }
 
-void Player_Update(Game *game, Entity *entity, float dt) {
+void Player_Update(Scene *scene, Entity *entity, float dt) {
 	const bool *keys = SDL_GetKeyboardState(NULL);
 
 	entity->velocity = GLMS_VEC3_ZERO;
@@ -53,9 +53,11 @@ void Player_Update(Game *game, Entity *entity, float dt) {
 	entity->velocity = glms_vec3_rotate(entity->velocity, entity->player.view_rotations.y, (vec3s){{0.0f, 1.0f, 0.0f}});
 	entity->velocity = glms_vec3_scale(entity->velocity, 4.0f);
 
+	/*
 	entity->player.view_rotations.x -= game->ctx.mouse_motion.y;
 	entity->player.view_rotations.y -= game->ctx.mouse_motion.x;
+	*/
 
-	game->scene.render_system.camera.position = Hitbox_GetCenter(&entity->hitbox.aabb);
-	game->scene.render_system.camera.rotations = entity->player.view_rotations;
+	scene->render_system.camera.position = Hitbox_GetCenter(&entity->hitbox.aabb);
+	scene->render_system.camera.rotations = entity->player.view_rotations;
 }

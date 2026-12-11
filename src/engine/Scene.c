@@ -1,7 +1,6 @@
 #include "engine/Scene.h"
 #include "engine/Game.h"
 #include "engine/Physics.h"
-#include "engine/Logic.h"
 
 static Entity * Scene_FindFreeEntity(Scene *scene);
 
@@ -12,17 +11,34 @@ bool Scene_LoadMap(Game *game, const char *filename) {
 		return false;
 	}
 
-	Scene_ParseEntities(game);
+	Scene_ParseEntities(scene);
 
 	return true;
 }
 
-void Scene_Update(Game *game, float dt) {
-	Scene *scene = &game->scene;
+void Scene_ConstructNewEntities(struct Game *game) {
+	EntityId *id;
 
-	Logic_UpdateEntities(game, dt);
+	Arena_ForEach(id, game->scene.new_entities) {
+		Entity *entity = Scene_GetEntity(&game->scene, *id);
+
+		if(entity == NULL) continue;
+
+		Entity_Create(game, entity);
+	}
+
+	Arena_Clear(game->scene.new_entities);
+}
+
+void Scene_Update(Scene *scene, float dt) {
+	Entity *entity;
+
+	Arena_ForEach(entity, scene->entities) {
+		Entity_Update(scene, entity, dt);
+	}
+
 	Physics_MoveEntities(&scene->map, &scene->entities, dt);
-	RenderSystem_AddObjects(&game->scene.render_system, &game->scene.entities);
+	RenderSystem_AddObjects(&scene->render_system, &scene->entities);
 }
 
 void Scene_Render(struct Game *game) {
@@ -32,22 +48,20 @@ void Scene_Render(struct Game *game) {
 Entity * Scene_AddEntity(Scene *scene, EntityType type) {
 	Entity *avail = Scene_FindFreeEntity(scene);
 
-	return avail;
-}
+	avail->id.generation++;
+	avail->type = type;
 
-Entity * Scene_CreateEntity(Game *game, EntityType type) {
-	Entity *avail = Scene_FindFreeEntity(&game->scene);
-
-	Entity_Create(game, avail, type);
+	Arena_Push(scene->new_entities, avail->id);
 
 	return avail;
 }
 
-Entity * Scene_GetEntity(Scene *scene, EntityID id) {
+Entity * Scene_GetEntity(Scene *scene, EntityId id) {
 	if(id.index >= Arena_MaxSize(scene->entities)) return NULL;
 
 	Entity *entity = &Arena_Get(scene->entities, id.index);
 
+	if(!Entity_IsValid(entity)) return NULL;
 	if(entity->id.generation != id.generation) return NULL;
 
 	return entity;
@@ -76,12 +90,11 @@ static Entity * Scene_FindFreeEntity(Scene *scene) {
 		avail->id.index = Arena_Size(scene->entities) - 1;
 	}
 
-	EntityID old_id = avail->id;
+	EntityId old_id = avail->id;
 
 	memset(entity, 0, sizeof(Entity));
 
 	entity->id = old_id;
-	entity->id.generation++;
 
 	return avail;
 }
