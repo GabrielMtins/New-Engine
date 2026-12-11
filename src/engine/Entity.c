@@ -6,7 +6,7 @@ bool Entity_IsValid(const Entity *entity) {
 	return entity->type != ENTITY_NONE;
 }
 
-void Entity_UpdateHitbox(Entity *entity) {
+void Entity_UpdateAABB(Entity *entity) {
 	if(entity->hitbox.type != HITBOX_AABB) return;
 
 	entity->hitbox.aabb.position = entity->position;

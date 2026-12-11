@@ -16,7 +16,7 @@ void Physics_MoveEntities(const Map *map, EntityArena *entities, float dt) {
 		vec3s delta = glms_vec3_scale(entity->velocity, dt);
 		entity->position = glms_vec3_add(entity->position, delta);
 
-		Entity_UpdateHitbox(entity);
+		Entity_UpdateAABB(entity);
 
 		Arena_ForEach(other, *entities) {
 			if(entity == other) continue;
@@ -58,7 +58,7 @@ static void Physics_TestCollisionPairBothAABB(Entity *entity, Entity *other) {
 	}
 
 	entity->position = glms_vec3_add(entity->position, sep);
-	Entity_UpdateHitbox(entity);
+	Entity_UpdateAABB(entity);
 }
 
 // TODO: implement optimization to use octree if the other entity is worldspawn
@@ -67,7 +67,7 @@ static void Physics_TestCollisionPairAABBMap(const Map *map, Entity *entity, Ent
 
 	for(size_t i = 0; i < model->num_brushes; i++) {
 		Physics_TestCollisionPairAABBBrush(map, entity, other, model->brush_start + i);
-		Entity_UpdateHitbox(entity);
+		Entity_UpdateAABB(entity);
 	}
 }
 

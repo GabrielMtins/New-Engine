@@ -18,11 +18,11 @@ typedef struct EntityId {
 #include "config/EntityDef.h"
 #include "engine/DefaultEntities.h"
 
-typedef enum HitboxType {
+typedef enum AABBType {
 	HITBOX_NONE = 0,
 	HITBOX_AABB,
 	HITBOX_MAP,
-} HitboxType;
+} AABBType;
 
 typedef enum EntityType {
 	ENTITY_NONE = 0,
@@ -43,17 +43,15 @@ typedef struct Entity {
 	StringArenaIndex target_string;
 
 	struct {
-		HitboxType type;
+		AABBType type;
 
 		union {
 			MapModelId model_id;
-			Hitbox aabb;
+			AABB aabb;
 		};
 
 		uint32_t layer;
 		uint32_t mask;
-
-		float weight;
 	} hitbox;
 
 	RenderObject render_obj;
@@ -81,7 +79,7 @@ FOR_ENTITY_TYPE(EXPAND_AS_FUNC_DECLARATION)
 
 bool Entity_IsValid(const Entity *entity);
 
-void Entity_UpdateHitbox(Entity *entity);
+void Entity_UpdateAABB(Entity *entity);
 
 void Entity_Create(struct Game *game, Entity *entity);
 

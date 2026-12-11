@@ -10,7 +10,7 @@ static ccd_t ccd_box_box;
 static void AABB_Support(const void *obj, const ccd_vec3_t *ccd_dir, ccd_vec3_t *vec);
 static void Polyhedron_Support(const void *obj, const ccd_vec3_t *ccd_dir, ccd_vec3_t *vec);
 
-vec3s Hitbox_GetCenter(const Hitbox *hitbox) {
+vec3s AABB_GetCenter(const AABB *hitbox) {
 	return glms_vec3_add(hitbox->position, glms_vec3_scale(hitbox->size, 0.5f));
 }
 
@@ -29,7 +29,7 @@ void Collision_Init(void) {
 	//ccd_box_polyhedron.epa_tolerance = 0.01f;
 }
 
-bool Collision_Test2AABB(const Hitbox *a, const Hitbox *b) {
+bool Collision_Test2AABB(const AABB *a, const AABB *b) {
 	for(int i = 0; i < 3; i++) {
 		if(a->position.raw[i] + a->size.raw[i] < b->position.raw[i]) return false;
 		if(a->position.raw[i] > b->position.raw[i] + b->size.raw[i]) return false;
@@ -38,11 +38,11 @@ bool Collision_Test2AABB(const Hitbox *a, const Hitbox *b) {
 	return true;
 }
 
-bool Collision_TestAABBPolyhedron(const Hitbox *aabb, const Polyhedron *polyhedron) {
+bool Collision_TestAABBPolyhedron(const AABB *aabb, const Polyhedron *polyhedron) {
 	return ccdGJKIntersect(aabb, polyhedron, &ccd_box_polyhedron);
 }
 
-bool Collision_Separate2AABB(const Hitbox *a, const Hitbox *b, vec3s *translate) {
+bool Collision_Separate2AABB(const AABB *a, const AABB *b, vec3s *translate) {
 	ccd_vec3_t sep;
 
 	if(ccdGJKSeparate(a, b, &ccd_box_box, &sep) != 0) {
@@ -56,7 +56,7 @@ bool Collision_Separate2AABB(const Hitbox *a, const Hitbox *b, vec3s *translate)
 	return true;
 }
 
-bool Collision_SeparateAABBPolyhedron(const Hitbox *aabb, const Polyhedron *polyhedron, vec3s *translate) {
+bool Collision_SeparateAABBPolyhedron(const AABB *aabb, const Polyhedron *polyhedron, vec3s *translate) {
 	ccd_vec3_t pos, dir;
 	ccd_real_t depth;
 
@@ -90,7 +90,7 @@ bool Collision_SeparateAABBPolyhedron(const Hitbox *aabb, const Polyhedron *poly
 }
 
 static void AABB_Support(const void *obj, const ccd_vec3_t *ccd_dir, ccd_vec3_t *vec) {
-	const Hitbox *aabb = obj;
+	const AABB *aabb = obj;
 
 	for(int i = 0; i < 3; i++) {
 		vec->v[i] = aabb->position.raw[i];

@@ -37,7 +37,7 @@ typedef struct MapBrushData {
 	uint32_t index_start;
 	uint32_t num_indices;
 
-	Hitbox hitbox;
+	AABB hitbox;
 } MapBrushData;
 
 typedef struct MapLightmap {

@@ -9,7 +9,7 @@ void Player_Create(Game *game, Entity *entity) {
 		0.0f, 1.0f, 3.0f
 	}};
 
-	entity->hitbox.aabb = (Hitbox) {
+	entity->hitbox.aabb = (AABB) {
 		GLMS_VEC3_ZERO,
 		{{0.5f, 1.0f, 0.5f}}
 	};
@@ -17,7 +17,6 @@ void Player_Create(Game *game, Entity *entity) {
 	entity->hitbox.type = HITBOX_AABB;
 	entity->hitbox.layer = 1;
 	entity->hitbox.mask = 1;
-	entity->hitbox.weight = 1.0f;
 }
 
 void Player_Update(Scene *scene, Entity *entity, float dt) {
@@ -56,6 +55,6 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 	entity->player.view_rotations.x -= scene->input_system.mouse_motion.y;
 	entity->player.view_rotations.y -= scene->input_system.mouse_motion.x;
 
-	scene->render_system.camera.position = Hitbox_GetCenter(&entity->hitbox.aabb);
+	scene->render_system.camera.position = AABB_GetCenter(&entity->hitbox.aabb);
 	scene->render_system.camera.rotations = entity->player.view_rotations;
 }
