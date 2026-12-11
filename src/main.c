@@ -6,7 +6,9 @@
 
 #include "base/StringArena.h"
 
-// TODO: add entity str parser to map file
+// TODO: add render object functions directly to renderer.
+// TODO: add frame interpolation to rendering.
+// TODO: reform physics system to use a better approach
 
 // TODO: add default entities (or at least skeletons for them), such as:
 // worldspawn, trigger_once, func_door etc

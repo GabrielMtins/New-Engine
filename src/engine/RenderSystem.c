@@ -12,10 +12,14 @@ int RenderObject_Compare(const void *a, const void *b) {
 	return (int) o1->type - (int) o2->type;
 }
 
-void RenderSystem_AddObjects(RenderSystem *system, const EntityArena *entities) {
-	const Entity *entity;
+void RenderSystem_AddObject(RenderSystem *system, const RenderObject *obj) {
+	if(obj->type == RENDEROBJECT_NONE) return;
 
-	Arena_Clear(system->objects);
+	Arena_Push(system->objects, *obj);
+}
+
+void RenderSystem_AddEntityObjects(RenderSystem *system, const EntityArena *entities) {
+	const Entity *entity;
 
 	Arena_ForEach(entity, *entities) {
 		if(!Entity_IsValid(entity)) continue;
@@ -41,6 +45,8 @@ void RenderSystem_Render(RenderSystem *system, struct Game *game) {
 	}
 
 	system->old_camera = system->camera;
+
+	Arena_Clear(system->objects);
 }
 
 static void RenderSystem_SetUpCameraView(const RenderSystem *system, Renderer *renderer) {

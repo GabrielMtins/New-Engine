@@ -17,7 +17,9 @@ typedef struct RenderSystem {
 	Camera camera, old_camera;
 } RenderSystem;
 
-void RenderSystem_AddObjects(RenderSystem *system, const EntityArena *entities);
+void RenderSystem_AddObject(RenderSystem *system, const RenderObject *obj);
+
+void RenderSystem_AddEntityObjects(RenderSystem *system, const EntityArena *entities);
 
 void RenderSystem_Render(RenderSystem *system, struct Game *game);
 
