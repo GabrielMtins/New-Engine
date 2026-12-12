@@ -10,6 +10,8 @@ bool Renderer_Init(Renderer *renderer, ResourcesGL *resources) {
 	success &= Renderer_InitModelShader(&renderer->model_shader, resources);
 	success &= Renderer_InitMapShader(&renderer->map_shader, resources);
 
+	renderer->old_view3d = glms_mat4_identity();
+
 	return success;
 }
 
@@ -55,7 +57,7 @@ void Renderer_RenderModel(Renderer *renderer, Model *model, index_t frame, mat4s
 	Model_DrawFrame(model, frame);
 }
 
-void Renderer_BeginMapRendering(Renderer *renderer, Map *map) {
+void Renderer_BeginMapRendering(Renderer *renderer, Map *map, float lerp) {
 	glUseProgram(renderer->map_shader.id);
 
 	glUniformMatrix4fv(
@@ -65,10 +67,18 @@ void Renderer_BeginMapRendering(Renderer *renderer, Map *map) {
 			);
 
 	glUniformMatrix4fv(
+			renderer->map_shader.u_old_view,
+			1, GL_FALSE,
+			&renderer->old_view3d.raw[0][0]
+			);
+
+	glUniformMatrix4fv(
 			renderer->map_shader.u_projection,
 			1, GL_FALSE,
 			&renderer->projection3d.raw[0][0]
 			);
+
+	glUniform1f(renderer->map_shader.u_lerp, lerp);
 
 	glUniform1i(
 			renderer->map_shader.u_diffuse,
@@ -122,7 +132,11 @@ static bool Renderer_InitMapShader(BaseShaderConfig *cfg, ResourcesGL *resources
 
 	cfg->u_model = glGetUniformLocation(cfg->id, "u_model");
 	cfg->u_view = glGetUniformLocation(cfg->id, "u_view");
+	cfg->u_old_view = glGetUniformLocation(cfg->id, "u_old_view");
 	cfg->u_projection = glGetUniformLocation(cfg->id, "u_projection");
+
+	cfg->u_lerp = glGetUniformLocation(cfg->id, "u_lerp");
+
 	cfg->u_diffuse = glGetUniformLocation(cfg->id, "u_diffuse");
 	cfg->u_lightmap = glGetUniformLocation(cfg->id, "u_lightmap");
 

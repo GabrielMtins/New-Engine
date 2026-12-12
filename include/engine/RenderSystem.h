@@ -21,6 +21,6 @@ void RenderSystem_AddObject(RenderSystem *system, const RenderObject *obj);
 
 void RenderSystem_AddEntityObjects(RenderSystem *system, const EntityArena *entities);
 
-void RenderSystem_Render(RenderSystem *system, struct Game *game);
+void RenderSystem_Render(RenderSystem *system, struct Game *game, float lerp);
 
 #endif

@@ -29,8 +29,11 @@ typedef struct BaseShaderConfig {
 	GLuint id;
 
 	int u_model;
+	int u_old_view;
 	int u_view;
 	int u_projection;
+
+	int u_lerp;
 
 	int u_diffuse;
 	int u_lightmap;
@@ -40,7 +43,7 @@ typedef struct Renderer {
 	BaseShaderConfig model_shader;
 	BaseShaderConfig map_shader;
 
-	mat4s view3d;
+	mat4s old_view3d, view3d;
 	mat4s projection3d;
 } Renderer;
 
@@ -52,7 +55,7 @@ void Renderer_BeginModelRendering(Renderer *renderer);
 
 void Renderer_RenderModel(Renderer *renderer, Model *model, index_t frame, mat4s model_matrix);
 
-void Renderer_BeginMapRendering(Renderer *renderer, Map *map);
+void Renderer_BeginMapRendering(Renderer *renderer, Map *map, float lerp);
 
 void Renderer_RenderMapModel(Renderer *renderer, const Map *map, size_t model_index, mat4s model_matrix);
 

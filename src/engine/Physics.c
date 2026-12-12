@@ -97,7 +97,9 @@ ColInfo Physics_QueryCollisionAABBEx(const Scene *scene, const AABB *aabb, uint3
 }
 
 vec3s Physics_Accelerate(vec3s velocity, vec3s wish_dir, float acceleration, float max_speed, float dt) {
-	float speed = glms_dot(velocity, wish_dir);
+	vec3s velocity_xz = {{velocity.x, 0.0f, velocity.z}};
+
+	float speed = glms_dot(velocity_xz, wish_dir);
 
 	float max_add_speed = max_speed - speed;
 	float add_speed = acceleration * dt;

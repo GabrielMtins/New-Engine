@@ -23,6 +23,7 @@ void Player_Create(Game *game, Entity *entity) {
 
 void Player_Update(Scene *scene, Entity *entity, float dt) {
 	const bool *keys = SDL_GetKeyboardState(NULL);
+	bool jumped = false;
 
 	vec3s wish_dir = GLMS_VEC3_ZERO;
 
@@ -44,6 +45,7 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 
 	if(keys[SDL_SCANCODE_SPACE] && Movement_IsEntityOnFloor(scene, entity)) {
 		entity->velocity.y = +4.0f;
+		jumped = true;
 	}
 
 	if(keys[SDL_SCANCODE_LSHIFT]) {
@@ -55,10 +57,10 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 		wish_dir = glms_normalize(wish_dir);
 	}
 
-	Movement_ApplyMovement(scene, entity, wish_dir, dt);
+	Movement_ApplyMovement(scene, entity, wish_dir, jumped, dt);
 
-	entity->player.view_rotations.x -= scene->input_system.mouse_motion.y;
-	entity->player.view_rotations.y -= scene->input_system.mouse_motion.x;
+	entity->player.view_rotations.x -= scene->input_system.mouse_motion.y * dt * 250.0f;
+	entity->player.view_rotations.y -= scene->input_system.mouse_motion.x * dt * 250.0f;
 
 	scene->render_system.camera.position = AABB_GetCenter(&entity->hitbox.aabb);
 	scene->render_system.camera.rotations = entity->player.view_rotations;

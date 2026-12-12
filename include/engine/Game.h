@@ -12,6 +12,8 @@ typedef struct Game {
 	Scene scene;
 
 	bool running;
+
+	Tick old_tick;
 } Game;
 
 bool Game_Init(Game *game);

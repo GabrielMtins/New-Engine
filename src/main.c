@@ -6,8 +6,8 @@
 
 #include "base/StringArena.h"
 
+// TODO: add full frame interpolation to rendering.
 // TODO: add render object functions directly to renderer.
-// TODO: add frame interpolation to rendering.
 
 // TODO: add default entities (or at least skeletons for them), such as:
 // worldspawn, trigger_once, func_door etc

@@ -40,8 +40,6 @@ bool Game_Init(Game *game) {
 	InputSystem_AddInputKey(&game->scene.input_system, INPUT_FORWARD, SDL_SCANCODE_W);
 
 
-	//Scene_AddEntity(game, ENTITY_PLAYER);
-
 	Entity *other = &Arena_Front(game->scene.entities);
 
 	other->hitbox.layer = 1;
@@ -51,9 +49,11 @@ bool Game_Init(Game *game) {
 }
 
 void Game_Loop(Game *game) {
-	game->running = ContextSDL_PollEvents(&game->ctx);
+	Tick new_tick = SDL_GetTicks();
+	float dt = (new_tick - game->old_tick) * 0.001f;
+	game->old_tick = new_tick;
 
-	float dt = 0.006f;
+	game->running = ContextSDL_PollEvents(&game->ctx);
 
 	InputSystem_Update(&game->scene.input_system, &game->ctx);
 	Scene_ConstructNewEntities(game);
@@ -62,11 +62,6 @@ void Game_Loop(Game *game) {
 	Renderer_RenderClear();
 
 	Scene_Render(game);
-	/*
-	Renderer_BeginMapRendering(&game->renderer, &game->scene.map);
-
-	Renderer_RenderMapModel(&game->renderer, &game->scene.map, 0, glms_mat4_identity());
-	*/
 
 	Renderer_RenderPresent(&game->ctx);
 }

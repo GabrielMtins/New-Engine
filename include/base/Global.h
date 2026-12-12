@@ -19,6 +19,7 @@
 	if(x) free(x)
 
 typedef uint32_t index_t;
+typedef uint64_t Tick;
 
 extern fs *global_fs;
 

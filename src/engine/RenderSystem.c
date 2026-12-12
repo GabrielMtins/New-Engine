@@ -1,8 +1,9 @@
 #include "engine/RenderSystem.h"
 #include "engine/Game.h"
 
+static mat4s Camera_GetView(const Camera *camera);
 static void RenderSystem_SetUpCameraView(const RenderSystem *system, Renderer *renderer);
-static void RenderSystem_SetUpView(RenderObjectType type, Game *game);
+static void RenderSystem_SetUpView(RenderObjectType type, Game *game, float lerp);
 static void RenderSystem_RenderObject(const RenderObject *obj, Game *game);
 
 int RenderObject_Compare(const void *a, const void *b) {
@@ -31,44 +32,47 @@ void RenderSystem_AddEntityObjects(RenderSystem *system, const EntityArena *enti
 	Arena_Sort(system->objects, RenderObject_Compare);
 }
 
-void RenderSystem_Render(RenderSystem *system, struct Game *game) {
+void RenderSystem_Render(RenderSystem *system, struct Game *game, float lerp) {
 	RenderSystem_SetUpCameraView(system, &game->renderer);
 
 	const RenderObject *obj, *past = NULL;
 
 	Arena_ForEach(obj, system->objects) {
 		if(past == NULL || obj->type != past->type) {
-			RenderSystem_SetUpView(obj->type, game);
+			RenderSystem_SetUpView(obj->type, game, lerp);
 		}
 
 		RenderSystem_RenderObject(obj, game);
 	}
 
-	system->old_camera = system->camera;
-
 	Arena_Clear(system->objects);
 }
 
-static void RenderSystem_SetUpCameraView(const RenderSystem *system, Renderer *renderer) {
+static mat4s Camera_GetView(const Camera *camera) {
 	mat4s view = glms_mat4_identity();
 
-	view = glms_rotate_x(view, -system->camera.rotations.x);
-	view = glms_rotate_y(view, -system->camera.rotations.y);
-	view = glms_rotate_z(view, -system->camera.rotations.z);
+	view = glms_rotate_x(view, -camera->rotations.x);
+	view = glms_rotate_y(view, -camera->rotations.y);
+	view = glms_rotate_z(view, -camera->rotations.z);
 
-	view = glms_translate(view, glms_vec3_flipsign(system->camera.position));
+	view = glms_translate(view, glms_vec3_flipsign(camera->position));
 
-	renderer->view3d = view;
+	return view;
 }
 
-static void RenderSystem_SetUpView(RenderObjectType type, Game *game) {
+static void RenderSystem_SetUpCameraView(const RenderSystem *system, Renderer *renderer) {
+	renderer->old_view3d = Camera_GetView(&system->old_camera);
+	renderer->view3d = Camera_GetView(&system->camera);
+}
+
+static void RenderSystem_SetUpView(RenderObjectType type, Game *game, float lerp) {
 	switch(type) {
 		case RENDEROBJECT_MODEL:
 			Renderer_BeginModelRendering(&game->renderer);
 			break;
 
 		case RENDEROBJECT_MAP:
-			Renderer_BeginMapRendering(&game->renderer, &game->scene.map);
+			Renderer_BeginMapRendering(&game->renderer, &game->scene.map, lerp);
 			break;
 
 		default:

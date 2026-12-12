@@ -9,12 +9,11 @@
 
 #include "base/Map.h"
 
-typedef uint64_t Tick;
-
 typedef struct SceneVars {
 	vec3s gravity;
 	float friction;
 	float max_speed;
+	float full_max_speed;
 	float acceleration;
 	float air_acceleration;
 } SceneVars;
@@ -32,6 +31,8 @@ typedef struct Scene {
 	InputSystem input_system;
 
 	SceneVars scene_vars;
+
+	float physics_time;
 
 	Map map;
 } Scene;
