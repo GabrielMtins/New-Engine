@@ -1,5 +1,9 @@
 #include "engine/Physics.h"
 
+static void Physics_RemoveEntityVelocityComponent(Entity *entity, vec3s separate);
+static bool Physics_IsEntityOnIgnoreList(const Entity *entity, const EntityId *ignore, size_t len);
+static bool Physics_TestCollisionAABBEntity(const Scene *scene, const AABB *aabb, const Entity *entity);
+static bool Physics_TestCollisionAABBMapModel(const Scene *scene, const AABB *aabb, MapModelId id);
 static ColInfo Physics_QueryCollisionAABBEntity(const Scene *scene, const AABB *aabb, const Entity *entity);
 static ColInfo Physics_QueryCollisionAABBMapModel(const Scene *scene, const AABB *aabb, MapModelId id);
 
@@ -25,8 +29,30 @@ void Physics_MoveEntities(Scene *scene, float dt) {
 
 			entity->position = glms_vec3_add(entity->position, info.separate);
 			Entity_UpdateAABB(entity);
+
+			Physics_RemoveEntityVelocityComponent(entity, info.separate);
 		}
 	}
+}
+
+bool Physics_TestCollisionAABB(const Scene *scene, const AABB *aabb, uint32_t mask) {
+	return Physics_TestCollisionAABBEx(scene, aabb, mask, NULL, 0);
+}
+
+bool Physics_TestCollisionAABBEx(const Scene *scene, const AABB *aabb, uint32_t mask, const EntityId *ignore, size_t len) {
+	const Entity *entity;
+
+	Arena_ForEach(entity, scene->entities) {
+		if(!Entity_IsValid(entity)) continue;
+		if(Physics_IsEntityOnIgnoreList(entity, ignore, len)) continue;
+		if(!(mask & entity->hitbox.layer)) continue;
+
+		if(Physics_TestCollisionAABBEntity(scene, aabb, entity)) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 ColInfo Physics_QueryCollisionEntity(const Scene *scene, const Entity *entity) {
@@ -52,18 +78,9 @@ ColInfo Physics_QueryCollisionAABBEx(const Scene *scene, const AABB *aabb, uint3
 	const Entity *entity;
 
 	Arena_ForEach(entity, scene->entities) {
-		bool skip = false;
-
 		if(!Entity_IsValid(entity)) continue;
 
-		for(size_t i = 0; i < len; i++) {
-			if(Entity_IdEquals(ignore[i], entity->id)) {
-				skip = true;
-				break;
-			}
-		}
-
-		if(skip) continue;
+		if(Physics_IsEntityOnIgnoreList(entity, ignore, len)) continue;
 
 		if(!(mask & entity->hitbox.layer)) continue;
 
@@ -77,6 +94,85 @@ ColInfo Physics_QueryCollisionAABBEx(const Scene *scene, const AABB *aabb, uint3
 	}
 
 	return info;
+}
+
+vec3s Physics_Accelerate(vec3s velocity, vec3s wish_dir, float acceleration, float max_speed, float dt) {
+	float speed = glms_dot(velocity, wish_dir);
+
+	float max_add_speed = max_speed - speed;
+	float add_speed = acceleration * dt;
+
+	if(add_speed > max_add_speed) add_speed = max_add_speed;
+
+	return glms_vec3_add(
+			velocity,
+			glms_vec3_scale(wish_dir, add_speed)
+			);
+}
+
+vec3s Physics_ApplyFriction(vec3s velocity, float friction, float dt) {
+	float speed = glms_vec3_norm(velocity);
+	float sub_speed = speed * friction * dt;
+
+	if(speed < 1e-3f || sub_speed > speed) {
+		return GLMS_VEC3_ZERO;
+	}
+
+	return glms_vec3_scale(velocity, (speed - sub_speed) / speed);
+}
+
+static void Physics_RemoveEntityVelocityComponent(Entity *entity, vec3s separate) {
+	separate = glms_vec3_normalize(separate);
+
+	vec3s component = glms_vec3_scale(separate, glms_vec3_dot(separate, entity->velocity));
+
+	entity->velocity = glms_vec3_sub(entity->velocity, component);
+}
+
+static bool Physics_IsEntityOnIgnoreList(const Entity *entity, const EntityId *ignore, size_t len) {
+	for(size_t i = 0; i < len; i++) {
+		if(Entity_IdEquals(entity->id, ignore[i])) return true;
+	}
+
+	return false;
+}
+
+static bool Physics_TestCollisionAABBEntity(const Scene *scene, const AABB *aabb, const Entity *entity) {
+	switch(entity->hitbox.type) {
+		case HITBOX_NONE:
+			break;
+
+		case HITBOX_AABB:
+			return Collision_Test2AABB(aabb, &entity->hitbox.aabb);
+			break;
+
+		case HITBOX_MAP:
+			return Physics_TestCollisionAABBMapModel(
+					scene,
+					&(AABB) {
+						.position = glms_vec3_sub(aabb->position, entity->position),
+						.size = aabb->size
+					},
+					entity->hitbox.model_id
+					);
+			break;
+	}
+
+	return false;
+}
+
+static bool Physics_TestCollisionAABBMapModel(const Scene *scene, const AABB *aabb, MapModelId id) {
+	const MapModelData *data = &Arena_Get(scene->map.model_data, id);
+
+	for(size_t i = 0; i < data->num_brushes; i++) {
+		Polyhedron polyhedron = Map_GetBrushPolyhedron(&scene->map, data->brush_start + i);
+
+		if(Collision_TestAABBPolyhedron(aabb, &polyhedron)) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 static ColInfo Physics_QueryCollisionAABBEntity(const Scene *scene, const AABB *aabb, const Entity *entity) {

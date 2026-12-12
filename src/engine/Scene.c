@@ -2,6 +2,7 @@
 #include "engine/Game.h"
 #include "engine/Physics.h"
 
+static void Scene_SetDefaultVars(Scene *scene);
 static Entity * Scene_FindFreeEntity(Scene *scene);
 
 bool Scene_LoadMap(Game *game, const char *filename) {
@@ -10,6 +11,11 @@ bool Scene_LoadMap(Game *game, const char *filename) {
 	if(!Map_Load(&scene->map, filename)) {
 		return false;
 	}
+
+	Arena_Clear(scene->entities);
+	Arena_Clear(scene->new_entities);
+
+	Scene_SetDefaultVars(scene);
 
 	Scene_ParseEntities(scene);
 
@@ -69,6 +75,16 @@ Entity * Scene_GetEntity(Scene *scene, EntityId id) {
 
 const char * Scene_GetString(const Scene *scene, StringArenaIndex id) {
 	return StringArena_Get(&scene->map.string_arena, id);
+}
+
+static void Scene_SetDefaultVars(Scene *scene) {
+	scene->scene_vars = (SceneVars) {
+		.max_speed = 4.0f,
+		.air_acceleration = 10.0f,
+		.acceleration = 200.0f,
+		.friction = 20,
+		.gravity = {{0.0f, 10.0f, 0.0f}},
+	};
 }
 
 static Entity * Scene_FindFreeEntity(Scene *scene) {

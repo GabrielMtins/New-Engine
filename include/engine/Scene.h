@@ -11,7 +11,16 @@
 
 typedef uint64_t Tick;
 
+typedef struct SceneVars {
+	vec3s gravity;
+	float friction;
+	float max_speed;
+	float acceleration;
+	float air_acceleration;
+} SceneVars;
+
 typedef struct Scene {
+	char map_filename[256]; // TODO
 	EntityArena entities;
 
 	Arena_Declare(EntityId, new_entities, SCENE_MAX_ENTITIES);
@@ -21,6 +30,8 @@ typedef struct Scene {
 
 	RenderSystem render_system;
 	InputSystem input_system;
+
+	SceneVars scene_vars;
 
 	Map map;
 } Scene;
@@ -33,9 +44,6 @@ void Scene_Update(Scene *scene, float dt);
 
 void Scene_Render(struct Game *game);
 
-/**
- * Adds an entity with a specified type (but it doesn't call its constructor).
- */
 Entity * Scene_AddEntity(Scene *scene, EntityType type);
 
 Entity * Scene_GetEntity(Scene *scene, EntityId id);

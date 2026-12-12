@@ -1,5 +1,7 @@
 #include "engine/Entity.h"
 #include "engine/Game.h"
+#include "engine/Physics.h"
+#include "engine/Movement.h"
 
 void Player_Create(Game *game, Entity *entity) {
 	(void) game;
@@ -22,35 +24,38 @@ void Player_Create(Game *game, Entity *entity) {
 void Player_Update(Scene *scene, Entity *entity, float dt) {
 	const bool *keys = SDL_GetKeyboardState(NULL);
 
-	entity->velocity = GLMS_VEC3_ZERO;
+	vec3s wish_dir = GLMS_VEC3_ZERO;
 
 	if(InputSystem_GetKey(&scene->input_system, INPUT_FORWARD)) {
-		entity->velocity.z += -1.0f;
+		wish_dir.z += -1.0f;
 	}
 
 	if(keys[SDL_SCANCODE_S]) {
-		entity->velocity.z += +1.0f;
+		wish_dir.z += +1.0f;
 	}
 
 	if(keys[SDL_SCANCODE_A]) {
-		entity->velocity.x += -1.0f;
+		wish_dir.x += -1.0f;
 	}
 
 	if(keys[SDL_SCANCODE_D]) {
-		entity->velocity.x += +1.0f;
+		wish_dir.x += +1.0f;
 	}
 
-	if(keys[SDL_SCANCODE_SPACE]) {
-		entity->velocity.y += +1.0f;
+	if(keys[SDL_SCANCODE_SPACE] && Movement_IsEntityOnFloor(scene, entity)) {
+		entity->velocity.y = +4.0f;
 	}
 
 	if(keys[SDL_SCANCODE_LSHIFT]) {
-		entity->velocity.y += -1.0f;
+		wish_dir.y += -1.0f;
 	}
 
-	entity->velocity = glms_normalize(entity->velocity);
-	entity->velocity = glms_vec3_rotate(entity->velocity, entity->player.view_rotations.y, (vec3s){{0.0f, 1.0f, 0.0f}});
-	entity->velocity = glms_vec3_scale(entity->velocity, 4.0f);
+	if(glms_vec3_norm2(wish_dir) > 0.0f) {
+		wish_dir = glms_vec3_rotate(wish_dir, entity->player.view_rotations.y, (vec3s){{0.0f, 1.0f, 0.0f}});
+		wish_dir = glms_normalize(wish_dir);
+	}
+
+	Movement_ApplyMovement(scene, entity, wish_dir, dt);
 
 	entity->player.view_rotations.x -= scene->input_system.mouse_motion.y;
 	entity->player.view_rotations.y -= scene->input_system.mouse_motion.x;
