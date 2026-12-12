@@ -18,11 +18,11 @@ typedef struct EntityId {
 #include "config/EntityDef.h"
 #include "engine/DefaultEntities.h"
 
-typedef enum AABBType {
+typedef enum HitboxType {
 	HITBOX_NONE = 0,
 	HITBOX_AABB,
 	HITBOX_MAP,
-} AABBType;
+} HitboxType;
 
 typedef enum EntityType {
 	ENTITY_NONE = 0,
@@ -31,6 +31,18 @@ typedef enum EntityType {
 	FOR_ENTITY_TYPE(EXPAND_AS_ENUM)
 	#undef EXPAND_AS_ENUM
 } EntityType;
+
+typedef struct Hitbox {
+	HitboxType type;
+
+	union {
+		MapModelId model_id;
+		AABB aabb;
+	};
+
+	uint32_t layer;
+	uint32_t mask;
+} Hitbox;
 
 struct Game;
 struct Scene;
@@ -42,18 +54,7 @@ typedef struct Entity {
 	StringArenaIndex name;
 	StringArenaIndex target_string;
 
-	struct {
-		AABBType type;
-
-		union {
-			MapModelId model_id;
-			AABB aabb;
-		};
-
-		uint32_t layer;
-		uint32_t mask;
-	} hitbox;
-
+	Hitbox hitbox;
 	RenderObject render_obj;
 
 	vec3s position;
@@ -84,5 +85,7 @@ void Entity_UpdateAABB(Entity *entity);
 void Entity_Create(struct Game *game, Entity *entity);
 
 void Entity_Update(struct Scene *scene, Entity *entity, float dt);
+
+bool Entity_IdEquals(EntityId id1, EntityId id2);
 
 #endif

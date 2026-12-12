@@ -37,7 +37,7 @@ void Scene_Update(Scene *scene, float dt) {
 		Entity_Update(scene, entity, dt);
 	}
 
-	Physics_MoveEntities(&scene->map, &scene->entities, dt);
+	Physics_MoveEntities(scene, dt);
 	RenderSystem_AddEntityObjects(&scene->render_system, &scene->entities);
 }
 

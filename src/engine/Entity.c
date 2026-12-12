@@ -39,6 +39,10 @@ void Entity_Update(struct Scene *scene, Entity *entity, float dt) {
 	#undef EXPAND_AS_CASE
 }
 
+bool Entity_IdEquals(EntityId id1, EntityId id2) {
+	return memcmp(&id1, &id2, sizeof(id1)) == 0;
+}
+
 // DEFAULT FUNCTIONS
 
 void Entity_NullCreate(Game *game, Entity *entity) {

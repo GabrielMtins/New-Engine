@@ -1,16 +1,14 @@
 #include "engine/Physics.h"
 
-static void Physics_TestCollisionPair(const Map *map, Entity *entity, Entity *other);
-static void Physics_TestCollisionPairBothAABB(Entity *entity, Entity *other);
-static void Physics_TestCollisionPairAABBMap(const Map *map, Entity *entity, Entity *other);
-static void Physics_TestCollisionPairAABBBrush(const Map *map, Entity *entity, Entity *other, size_t brush_index);
+static ColInfo Physics_QueryCollisionAABBEntity(const Scene *scene, const AABB *aabb, const Entity *entity);
+static ColInfo Physics_QueryCollisionAABBMapModel(const Scene *scene, const AABB *aabb, MapModelId id);
 
-void Physics_MoveEntities(const Map *map, EntityArena *entities, float dt) {
-	if(Arena_IsEmpty(*entities)) return;
+void Physics_MoveEntities(Scene *scene, float dt) {
+	if(Arena_IsEmpty(scene->entities)) return;
 
-	Entity *entity, *other;
+	Entity *entity;
 
-	Arena_ForEach(entity, *entities) {
+	Arena_ForEach(entity, scene->entities) {
 		if(!Entity_IsValid(entity)) continue;
 
 		vec3s delta = glms_vec3_scale(entity->velocity, dt);
@@ -18,72 +16,112 @@ void Physics_MoveEntities(const Map *map, EntityArena *entities, float dt) {
 
 		Entity_UpdateAABB(entity);
 
-		Arena_ForEach(other, *entities) {
-			if(entity == other) continue;
-			if(!Entity_IsValid(other)) continue;
+		for(int i = 0; i < 4; i++) {
+			ColInfo info = Physics_QueryCollisionEntity(scene, entity);
 
-			Physics_TestCollisionPair(map, entity, other);
+			if(!info.collision) {
+				break;
+			}
+
+			entity->position = glms_vec3_add(entity->position, info.separate);
+			Entity_UpdateAABB(entity);
 		}
 	}
 }
 
-static void Physics_TestCollisionPair(const Map *map, Entity *entity, Entity *other) {
-	if(!(entity->hitbox.mask & other->hitbox.layer)) {
-		return;
-	}
-
+ColInfo Physics_QueryCollisionEntity(const Scene *scene, const Entity *entity) {
 	if(entity->hitbox.type != HITBOX_AABB) {
-		return;
+		return (ColInfo) {.collision = false};
 	}
 
-	switch(other->hitbox.type) {
+	return Physics_QueryCollisionAABBEx(
+			scene,
+			&entity->hitbox.aabb,
+			entity->hitbox.mask,
+			&entity->id,
+			1
+			);
+}
+
+ColInfo Physics_QueryCollisionAABB(const Scene *scene, const AABB *aabb, uint32_t mask) {
+	return Physics_QueryCollisionAABBEx(scene, aabb, mask, NULL, 0);
+}
+
+ColInfo Physics_QueryCollisionAABBEx(const Scene *scene, const AABB *aabb, uint32_t mask, const EntityId *ignore, size_t len) {
+	ColInfo info = {0};
+	const Entity *entity;
+
+	Arena_ForEach(entity, scene->entities) {
+		bool skip = false;
+
+		if(!Entity_IsValid(entity)) continue;
+
+		for(size_t i = 0; i < len; i++) {
+			if(Entity_IdEquals(ignore[i], entity->id)) {
+				skip = true;
+				break;
+			}
+		}
+
+		if(skip) continue;
+
+		if(!(mask & entity->hitbox.layer)) continue;
+
+		ColInfo new_info = Physics_QueryCollisionAABBEntity(scene, aabb, entity);
+
+		if(!new_info.collision) continue;
+
+		if(glms_vec3_norm2(new_info.separate) > glms_vec3_norm2(info.separate)) {
+			info = new_info;
+		}
+	}
+
+	return info;
+}
+
+static ColInfo Physics_QueryCollisionAABBEntity(const Scene *scene, const AABB *aabb, const Entity *entity) {
+	ColInfo info = {.collision = false};
+
+	switch(entity->hitbox.type) {
+		case HITBOX_NONE:
+			break;
+
 		case HITBOX_AABB:
-			Physics_TestCollisionPairBothAABB(entity, other);
+			info.collision = Collision_Separate2AABB(
+					aabb,
+					&(AABB) {
+						.position = glms_vec3_sub(aabb->position, entity->position),
+						.size = aabb->size
+					},
+					&info.separate
+					);
 			break;
 
 		case HITBOX_MAP:
-			Physics_TestCollisionPairAABBMap(map, entity, other);
-			break;
-
-		default:
+			info = Physics_QueryCollisionAABBMapModel(scene, aabb, entity->hitbox.model_id);
 			break;
 	}
+
+	return info;
 }
 
-static void Physics_TestCollisionPairBothAABB(Entity *entity, Entity *other) {
-	vec3s sep;
+static ColInfo Physics_QueryCollisionAABBMapModel(const Scene *scene, const AABB *aabb, MapModelId id) {
+	ColInfo info = {0};
+	const MapModelData *data = &Arena_Get(scene->map.model_data, id);
 
-	if(!Collision_Separate2AABB(&entity->hitbox.aabb, &other->hitbox.aabb, &sep)) {
-		return;
+	for(size_t i = 0; i < data->num_brushes; i++) {
+		Polyhedron polyhedron = Map_GetBrushPolyhedron(&scene->map, data->brush_start + i);
+
+		ColInfo new_info;
+
+		new_info.collision = Collision_SeparateAABBPolyhedron(aabb, &polyhedron, &new_info.separate);
+
+		if(!new_info.collision) continue;
+
+		if(glms_vec3_norm2(new_info.separate) > glms_vec3_norm2(info.separate)) {
+			info = new_info;
+		}
 	}
 
-	entity->position = glms_vec3_add(entity->position, sep);
-	Entity_UpdateAABB(entity);
-}
-
-// TODO: implement optimization to use octree if the other entity is worldspawn
-static void Physics_TestCollisionPairAABBMap(const Map *map, Entity *entity, Entity *other) {
-	const MapModelData *model = &Arena_Get(map->model_data, other->hitbox.model_id);
-
-	for(size_t i = 0; i < model->num_brushes; i++) {
-		Physics_TestCollisionPairAABBBrush(map, entity, other, model->brush_start + i);
-		Entity_UpdateAABB(entity);
-	}
-}
-
-static void Physics_TestCollisionPairAABBBrush(const Map *map, Entity *entity, Entity *other, size_t brush_index) {
-	entity->hitbox.aabb.position = glms_vec3_sub(entity->hitbox.aabb.position, other->position);
-	Polyhedron polyhedron = Map_GetBrushPolyhedron(map, brush_index);
-
-	if(!Collision_Test2AABB(&polyhedron.aabb, &entity->hitbox.aabb)) {
-		return;
-	}
-
-	vec3s sep;
-
-	if(!Collision_SeparateAABBPolyhedron(&entity->hitbox.aabb, &polyhedron, &sep)) {
-		return;
-	}
-
-	entity->position = glms_vec3_add(entity->position, sep);
+	return info;
 }
