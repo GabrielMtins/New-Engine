@@ -28,9 +28,10 @@ typedef struct MapHeader {
 } MapHeader;
 
 
+static mat4s Map_GetBarycentricMatrix(const vec3s triangle[3]);
 static vec3s Lightmap_GetPixelColor(const Map *map, int x, int y);
 static vec2s Map_GetLightmapUVInterpolated(const Map *map, vec3s point, size_t index_start);
-static vec3s Map_ConvertToBarycentric(const vec3s triangle[3], vec3s point);
+static vec3s Map_ConvertToBarycentric(const Map *map, size_t index_start, vec3s point);
 static bool Map_CheckFileSize(const MapHeader *header, fs_file *file);
 static void Map_CreateTextureArrayBuffer(Map *map, size_t num_textures);
 static char * Map_GetTexturePath(const char *filename);
@@ -38,6 +39,7 @@ static bool Map_LoadTextureLayer(const char *filename, size_t layer);
 static bool Map_LoadTextures(Map *map, const MapHeader *header, fs_file *file);
 static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file);
 static bool Map_LoadEntities(Map *map, const MapHeader *header, fs_file *file);
+static void Map_PrecomputeBarycentricMatrices(Map *map);
 
 static void Map_BuildBuffers(Map *map);
 
@@ -119,6 +121,7 @@ bool Map_Load(Map *map, const char *filename) {
 		return false;
 	}
 
+	Map_PrecomputeBarycentricMatrices(map);
 	Map_BuildBuffers(map);
 
 	fs_file_close(file);
@@ -188,6 +191,49 @@ vec3s Map_GetLightmapColorForPoint(const Map *map, vec3s point, size_t triangle_
 	return final_color;
 }
 
+static mat4s Map_GetBarycentricMatrix(const vec3s triangle[3]) {
+	vec3s normal = glms_normalize(glms_cross(
+				glms_vec3_sub(triangle[1], triangle[0]),
+				glms_vec3_sub(triangle[2], triangle[0])
+				));
+
+	vec3s nx = glms_normalize(glms_cross(
+				normal,
+				glms_vec3_sub(triangle[2], triangle[0])
+				));
+
+	vec3s ny = glms_normalize(glms_cross(
+				nx,
+				normal
+				));
+
+	mat4s m1 = glms_mat4_transpose(
+			(mat4s) {{
+				{0.0f, 0.0f, 0.0f, 1.0f},
+				{nx.x, nx.y, nx.z, 0.0f},
+				{ny.x, ny.y, ny.z, 0.0f},
+				{0.0f, 0.0f, 0.0f, 1.0f},
+			}}
+			);
+
+	mat4s m2 = {0};
+
+	for(int i = 0; i < 3; i++) {
+		m2.col[i] = (vec4s) {{
+			1.0f,
+			glms_dot(triangle[i], nx),
+			glms_dot(triangle[i], ny),
+			0.0f
+		}};
+	}
+
+	m2.col[3] = (vec4s) {{0.0f, 0.0f, 0.0f, 1.0f}};
+
+	m2 = glms_mat4_inv(m2);
+
+	return glms_mat4_mul(m2, m1);
+}
+
 static vec3s Lightmap_GetPixelColor(const Map *map, int x, int y) {
 	if(x < 0 || y < 0 || x >= (int) map->lightmap.width || y >= (int) map->lightmap.height) {
 		return GLMS_VEC3_ZERO;
@@ -203,13 +249,7 @@ static vec3s Lightmap_GetPixelColor(const Map *map, int x, int y) {
 }
 
 static vec2s Map_GetLightmapUVInterpolated(const Map *map, vec3s point, size_t index_start) {
-	const vec3s triangle[3] = {
-		Map_GetMapVertexForIndex(map, index_start + 0).pos,
-		Map_GetMapVertexForIndex(map, index_start + 1).pos,
-		Map_GetMapVertexForIndex(map, index_start + 2).pos,
-	};
-
-	vec3s bary = Map_ConvertToBarycentric(triangle, point);
+	vec3s bary = Map_ConvertToBarycentric(map, index_start, point);
 
 	const vec2s uvs[3] = {
 		Map_GetMapVertexForIndex(map, index_start + 0).uv_lightmap,
@@ -227,35 +267,11 @@ static vec2s Map_GetLightmapUVInterpolated(const Map *map, vec3s point, size_t i
 	return interpolated;
 }
 
-static vec3s Map_ConvertToBarycentric(const vec3s triangle[3], vec3s point) {
-	vec3s normal = glms_normalize(glms_cross(
-				glms_vec3_sub(triangle[1], triangle[0]),
-				glms_vec3_sub(triangle[2], triangle[0])
-				));
-
-	vec3s nx = glms_normalize(glms_cross(
-				normal,
-				glms_vec3_sub(triangle[2], triangle[0])
-				));
-
-	vec3s ny = glms_normalize(glms_cross(
-				nx,
-				normal
-				));
-
-	mat3s mat;
-
-	for(int i = 0; i < 3; i++) {
-		mat.col[i] = (vec3s) {{1.0f, glms_dot(triangle[i], nx), glms_dot(triangle[i], ny)}};
-	}
-
-	vec3s projected = {{
-		1.0f,
-		glms_dot(point, nx),
-		glms_dot(point, ny),
-	}};
-
-	return glms_mat3_mulv(glms_mat3_inv(mat), projected);
+static vec3s Map_ConvertToBarycentric(const Map *map, size_t index_start, vec3s point) {
+	return glms_mat4_mulv3(
+			Arena_Get(map->barycentric_matrices, index_start / 3),
+			point, 1.0f
+			);
 }
 
 static bool Map_CheckFileSize(const MapHeader *header, fs_file *file) {
@@ -427,6 +443,21 @@ static bool Map_LoadEntities(Map *map, const MapHeader *header, fs_file *file) {
 
 	free(str);
 	return true;
+}
+
+static void Map_PrecomputeBarycentricMatrices(Map *map) {
+	for(size_t i = 0; i < Arena_Size(map->indices); i += 3) {
+		const vec3s triangle[3] = {
+			Map_GetMapVertexForIndex(map, i + 0).pos,
+			Map_GetMapVertexForIndex(map, i + 1).pos,
+			Map_GetMapVertexForIndex(map, i + 2).pos,
+		};
+
+		Arena_Push(
+				map->barycentric_matrices,
+				Map_GetBarycentricMatrix(triangle)
+				);
+	}
 }
 
 static void Map_BuildBuffers(Map *map) {

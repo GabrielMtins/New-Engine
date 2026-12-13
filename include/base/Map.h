@@ -67,6 +67,7 @@ typedef struct Map {
 
 	Arena_Declare(MapEntityDef, entities, MAP_MAX_ENTITIES);
 	Arena_Declare(MapKeyValue, kvpairs, MAP_MAX_KVPAIRS);
+	Arena_Declare(mat4s, barycentric_matrices, MAP_MAX_BARYCENTRIC_MATRICES);
 
 	MapLightmap lightmap;
 
