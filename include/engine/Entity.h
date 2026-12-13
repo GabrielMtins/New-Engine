@@ -36,7 +36,7 @@ typedef struct Hitbox {
 	HitboxType type;
 
 	union {
-		MapModelId model_id;
+		MapModelId map_model_id;
 		AABB aabb;
 	};
 
@@ -59,6 +59,10 @@ typedef struct Entity {
 
 	vec3s position;
 	vec3s velocity;
+
+	Tick next_think;
+
+	bool triggered;
 
 	union {
 		int none;

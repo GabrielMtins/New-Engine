@@ -64,9 +64,9 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 				&scene->map,
 				0,
 				(vec3s) {{
-					pos.x + 0.5f,
+					pos.x,
 					pos.y,
-					pos.z + 0.5f,
+					pos.z,
 				}},
 				down
 				);

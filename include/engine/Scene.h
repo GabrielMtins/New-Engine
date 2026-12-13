@@ -35,6 +35,8 @@ typedef struct Scene {
 
 	float physics_time;
 
+	Tick tick;
+
 	Map map;
 } Scene;
 

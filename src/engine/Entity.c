@@ -57,3 +57,8 @@ void Entity_NullUpdate(Scene *scene, Entity *entity, float dt) {
 	(void) entity;
 	(void) dt;
 }
+
+void Entity_NullTrigger(Scene *scene, Entity *entity) {
+	(void) scene;
+	(void) entity;
+}

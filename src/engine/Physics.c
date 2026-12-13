@@ -19,22 +19,42 @@ void Physics_MoveEntities(Scene *scene, float dt) {
 		vec3s delta = glms_vec3_scale(entity->velocity, dt);
 		entity->position = glms_vec3_add(entity->position, delta);
 
-		Entity_UpdateAABB(entity);
-
 		if(entity->hitbox.type != HITBOX_AABB) continue;
+
+		Entity_UpdateAABB(entity);
 
 		Physics_SolveEntityCollision(scene, entity);
 	}
 }
 
 bool Physics_TestCollisionEntity(const Scene *scene, const Entity *entity) {
-	return Physics_TestCollisionAABBEx(
-			scene,
-			&entity->hitbox.aabb,
-			entity->hitbox.mask,
-			&entity->id,
-			1
-			);
+	switch(entity->hitbox.type) {
+		case HITBOX_AABB:
+			return Physics_TestCollisionAABBEx(
+					scene,
+					&entity->hitbox.aabb,
+					entity->hitbox.mask,
+					&entity->id,
+					1
+					);
+			break;
+
+		case HITBOX_MAP:
+			return Physics_TestCollisionMapModelEx(
+					scene,
+					entity->hitbox.map_model_id,
+					entity->hitbox.mask,
+					entity->position,
+					&entity->id,
+					1
+					);
+			break;
+
+		default:
+			break;
+	}
+
+	return false;
 }
 
 bool Physics_TestCollisionAABB(const Scene *scene, const AABB *aabb, uint32_t mask) {
@@ -50,6 +70,45 @@ bool Physics_TestCollisionAABBEx(const Scene *scene, const AABB *aabb, uint32_t 
 		if(!(mask & entity->hitbox.layer)) continue;
 
 		if(Physics_TestCollisionAABBEntity(scene, aabb, entity)) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool Physics_TestCollisionMapModel(const Scene *scene, MapModelId id, uint32_t mask, vec3s offset) {
+	return Physics_TestCollisionMapModelEx(
+			scene,
+			id,
+			mask,
+			offset,
+			NULL,
+			0
+			);
+}
+
+bool Physics_TestCollisionMapModelEx(const Scene *scene, MapModelId id, uint32_t mask, vec3s offset, const EntityId *ignore, size_t len) {
+	const Entity *entity;
+
+	Arena_ForEach(entity, scene->entities) {
+		if(!Entity_IsValid(entity)) continue;
+		if(Physics_IsEntityOnIgnoreList(entity, ignore, len)) continue;
+		if(!(mask & entity->hitbox.layer)) continue;
+
+		if(entity->hitbox.type != HITBOX_AABB) continue;
+
+		bool test = Physics_TestCollisionAABBMapModel(
+				scene,
+				&(AABB) {
+					.position = glms_vec3_sub(entity->hitbox.aabb.position, offset),
+					.size = entity->hitbox.aabb.size
+				},
+				id
+				);
+
+
+		if(test) {
 			return true;
 		}
 	}
@@ -177,7 +236,7 @@ static bool Physics_TestCollisionAABBEntity(const Scene *scene, const AABB *aabb
 						.position = glms_vec3_sub(aabb->position, entity->position),
 						.size = aabb->size
 					},
-					entity->hitbox.model_id
+					entity->hitbox.map_model_id
 					);
 			break;
 	}
@@ -218,7 +277,7 @@ static ColInfo Physics_QueryCollisionAABBEntity(const Scene *scene, const AABB *
 			break;
 
 		case HITBOX_MAP:
-			info = Physics_QueryCollisionAABBMapModel(scene, aabb, entity->hitbox.model_id);
+			info = Physics_QueryCollisionAABBMapModel(scene, aabb, entity->hitbox.map_model_id);
 			break;
 	}
 
@@ -231,6 +290,10 @@ static ColInfo Physics_QueryCollisionAABBMapModel(const Scene *scene, const AABB
 
 	for(size_t i = 0; i < data->num_brushes; i++) {
 		Polyhedron polyhedron = Map_GetBrushPolyhedron(&scene->map, data->brush_start + i);
+
+		if(!Collision_Test2AABB(aabb, &polyhedron.aabb)) {
+			continue;
+		}
 
 		ColInfo new_info;
 

@@ -14,10 +14,17 @@ static const char *str_type_names[] = {
 #define PARSE_VEC3(map, def, key, value) Parser_GetEntityValueVec3(map, def, key, &(value))
 #define PARSE_STRINDEX(map, def, key, value) Parser_GetEntityValue(map, def, key, &(value))
 #define PARSE_FLOAT(map, def, key, value) Parser_GetEntityFloat(map, def, key, &(value))
+#define PARSE_INT(map, def, key, value) \
+	do { \
+		int tmp; \
+		if(!Parser_GetEntityValueInt(map, def, key, &tmp)) break; \
+		value = tmp; \
+	} while(0)
 
 static void Parser_ParseEntity(Scene *scene, const MapEntityDef *def);
 static void Parser_ParseDefaultValues(Entity *entity, const Map *map, const MapEntityDef *def);
 static EntityType Parser_GetEntityType(const Map *map, const MapEntityDef *def);
+static bool Parser_GetEntityValueInt(const Map *map, const MapEntityDef *entity, const char *key, int *out);
 static bool Parser_GetEntityValueFloat(const Map *map, const MapEntityDef *entity, const char *key, float *out);
 static bool Parser_GetEntityValueVec3(const Map *map, const MapEntityDef *entity, const char *key, vec3s *out);
 static const char * Parser_GetEntityValueStr(const Map *map, const MapEntityDef *entity, const char *key);
@@ -53,6 +60,13 @@ static void Parser_ParseDefaultValues(Entity *entity, const Map *map, const MapE
 	PARSE_VEC3(map, def, "origin", entity->position);
 	PARSE_STRINDEX(map, def, "target", entity->target_string);
 	PARSE_STRINDEX(map, def, "name", entity->name);
+
+	int model_id = 0;
+
+	PARSE_INT(map, def, "model", model_id);
+
+	entity->hitbox.map_model_id = model_id;
+	entity->render_obj.map_model_id = model_id;
 }
 
 static EntityType Parser_GetEntityType(const Map *map, const MapEntityDef *def) {
@@ -71,6 +85,14 @@ static EntityType Parser_GetEntityType(const Map *map, const MapEntityDef *def) 
 	Log_Error("[Scene] Couldn't find a entity with classname: %s\n", classname);
 
 	return ENTITY_NONE;
+}
+
+static bool Parser_GetEntityValueInt(const Map *map, const MapEntityDef *entity, const char *key, int *out) {
+	const char *str = Parser_GetEntityValueStr(map, entity, key);
+
+	if(!str) return false;
+
+	return sscanf(str, "%d", out) == 1;
 }
 
 static bool Parser_GetEntityValueFloat(const Map *map, const MapEntityDef *entity, const char *key, float *out) {

@@ -51,6 +51,7 @@ void Scene_Update(Scene *scene, float dt) {
 		Physics_MoveEntities(scene, PHYSICS_DELTA_TIME);
 
 		scene->physics_time -= PHYSICS_DELTA_TIME;
+		scene->tick += 1000 / PHYSICS_TICK_RATE;
 
 	}
 
