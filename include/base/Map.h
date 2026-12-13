@@ -86,6 +86,8 @@ bool Map_ParseEntityString(Map *map, const char *entity_str);
 
 Polyhedron Map_GetBrushPolyhedron(const Map *map, size_t brush_index);
 
-vec3s Map_GetLightmapColorForPoint(const Map *map, vec3s point, size_t index_start);
+MapVertex Map_GetMapVertexForIndex(const Map *map, size_t index);
+
+vec3s Map_GetLightmapColorForPoint(const Map *map, vec3s point, size_t triangle_index);
 
 #endif

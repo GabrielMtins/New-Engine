@@ -123,9 +123,9 @@ static bool Raytrace_Brush(const Map *map, size_t brush_index, vec3s origin, vec
 
 	for(size_t i = 0; i < brush->num_indices; i += 3) {
 		const vec3s v[] = {
-			Arena_Get(map->vertices, brush->index_start + i + 0).pos,
-			Arena_Get(map->vertices, brush->index_start + i + 1).pos,
-			Arena_Get(map->vertices, brush->index_start + i + 2).pos,
+			Map_GetMapVertexForIndex(map, brush->index_start + i + 0).pos,
+			Map_GetMapVertexForIndex(map, brush->index_start + i + 1).pos,
+			Map_GetMapVertexForIndex(map, brush->index_start + i + 2).pos,
 		};
 
 		float new_u;

@@ -146,8 +146,18 @@ Polyhedron Map_GetBrushPolyhedron(const Map *map, size_t brush_index) {
 	};
 }
 
-vec3s Map_GetLightmapColorForPoint(const Map *map, vec3s point, size_t index_start) {
-	vec2s uv = Map_GetLightmapUVInterpolated(map, point, index_start);
+MapVertex Map_GetMapVertexForIndex(const Map *map, size_t index) {
+	return Arena_Get(
+			map->vertices,
+			Arena_Get(
+				map->indices,
+				index
+				)
+			);
+}
+
+vec3s Map_GetLightmapColorForPoint(const Map *map, vec3s point, size_t triangle_index) {
+	vec2s uv = Map_GetLightmapUVInterpolated(map, point, triangle_index);
 
 	uv.x *= map->lightmap.width;
 	uv.y *= map->lightmap.height;
@@ -176,10 +186,6 @@ vec3s Map_GetLightmapColorForPoint(const Map *map, vec3s point, size_t index_sta
 	}
 
 	return final_color;
-
-	//printf("uv: %f %f\n", uv.x, uv.y);
-
-	//return Lightmap_GetPixelColor(map, pixel.x, pixel.y);
 }
 
 static vec3s Lightmap_GetPixelColor(const Map *map, int x, int y) {
@@ -198,17 +204,17 @@ static vec3s Lightmap_GetPixelColor(const Map *map, int x, int y) {
 
 static vec2s Map_GetLightmapUVInterpolated(const Map *map, vec3s point, size_t index_start) {
 	const vec3s triangle[3] = {
-		Arena_Get(map->vertices, index_start + 0).pos,
-		Arena_Get(map->vertices, index_start + 1).pos,
-		Arena_Get(map->vertices, index_start + 2).pos,
+		Map_GetMapVertexForIndex(map, index_start + 0).pos,
+		Map_GetMapVertexForIndex(map, index_start + 1).pos,
+		Map_GetMapVertexForIndex(map, index_start + 2).pos,
 	};
 
 	vec3s bary = Map_ConvertToBarycentric(triangle, point);
 
 	const vec2s uvs[3] = {
-		Arena_Get(map->vertices, index_start + 0).uv_lightmap,
-		Arena_Get(map->vertices, index_start + 1).uv_lightmap,
-		Arena_Get(map->vertices, index_start + 2).uv_lightmap,
+		Map_GetMapVertexForIndex(map, index_start + 0).uv_lightmap,
+		Map_GetMapVertexForIndex(map, index_start + 1).uv_lightmap,
+		Map_GetMapVertexForIndex(map, index_start + 2).uv_lightmap,
 	};
 
 	vec2s interpolated = GLMS_VEC2_ZERO;
