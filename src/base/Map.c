@@ -28,6 +28,7 @@ typedef struct MapHeader {
 } MapHeader;
 
 
+static vec3s Lightmap_GetPixelColor(const Map *map, int x, int y);
 static vec2s Map_GetLightmapUVInterpolated(const Map *map, vec3s point, size_t index_start);
 static vec3s Map_ConvertToBarycentric(const vec3s triangle[3], vec3s point);
 static bool Map_CheckFileSize(const MapHeader *header, fs_file *file);
@@ -148,17 +149,45 @@ Polyhedron Map_GetBrushPolyhedron(const Map *map, size_t brush_index) {
 vec3s Map_GetLightmapColorForPoint(const Map *map, vec3s point, size_t index_start) {
 	vec2s uv = Map_GetLightmapUVInterpolated(map, point, index_start);
 
-	ivec2s pixel = {{
-		floorf(uv.x * map->lightmap.width),
-		floorf(uv.y * map->lightmap.height),
-	}};
+	uv.x *= map->lightmap.width;
+	uv.y *= map->lightmap.height;
 
-	if(pixel.x < 0 || pixel.y < 0 || pixel.x >= (int) map->lightmap.width || pixel.y >= (int) map->lightmap.height) {
+	ivec2s pixel = {{uv.x, uv.y}};
+
+	uv = glms_vec2_fract(uv);
+
+	const float weights[] = {
+		(1.0f - uv.x) * (1.0f - uv.y),
+		(uv.x) * (1.0f - uv.y),
+		(1.0f - uv.x) * (uv.y),
+		(uv.x) * (uv.y),
+	};
+
+	vec3s final_color = GLMS_VEC3_ZERO;
+
+	for(int i = 0; i < 4; i++) {
+		int dx = i % 2;
+		int dy = i / 2;
+
+		vec3s current_color = Lightmap_GetPixelColor(map, pixel.x + dx, pixel.y + dy);
+		current_color = glms_vec3_scale(current_color, weights[i]);
+
+		final_color = glms_vec3_add(final_color, current_color);
+	}
+
+	return final_color;
+
+	//printf("uv: %f %f\n", uv.x, uv.y);
+
+	//return Lightmap_GetPixelColor(map, pixel.x, pixel.y);
+}
+
+static vec3s Lightmap_GetPixelColor(const Map *map, int x, int y) {
+	if(x < 0 || y < 0 || x >= (int) map->lightmap.width || y >= (int) map->lightmap.height) {
 		return GLMS_VEC3_ZERO;
 	}
 
-	size_t stride = map->lightmap.width * 3;
-	const uint8_t *color = &map->lightmap.data[stride * pixel.y + pixel.x];
+	const uint8_t *color = &map->lightmap.data[3 * (x  + y * map->lightmap.width)];
 
 	return (vec3s) {{
 		(float) color[0] / 255.0f,
@@ -175,8 +204,6 @@ static vec2s Map_GetLightmapUVInterpolated(const Map *map, vec3s point, size_t i
 	};
 
 	vec3s bary = Map_ConvertToBarycentric(triangle, point);
-
-	// TODO: printf for debugging
 
 	const vec2s uvs[3] = {
 		Arena_Get(map->vertices, index_start + 0).uv_lightmap,
@@ -195,23 +222,34 @@ static vec2s Map_GetLightmapUVInterpolated(const Map *map, vec3s point, size_t i
 }
 
 static vec3s Map_ConvertToBarycentric(const vec3s triangle[3], vec3s point) {
-	vec3s nx = glms_normalize(glms_cross(
+	vec3s normal = glms_normalize(glms_cross(
 				glms_vec3_sub(triangle[1], triangle[0]),
+				glms_vec3_sub(triangle[2], triangle[0])
+				));
+
+	vec3s nx = glms_normalize(glms_cross(
+				normal,
 				glms_vec3_sub(triangle[2], triangle[0])
 				));
 
 	vec3s ny = glms_normalize(glms_cross(
 				nx,
-				glms_vec3_sub(triangle[2], triangle[0])
+				normal
 				));
 
-	const mat3s mat = {{
-		{1.0f, glms_dot(triangle[0], nx), glms_dot(triangle[0], ny)},
-		{1.0f, glms_dot(triangle[1], nx), glms_dot(triangle[1], ny)},
-		{1.0f, glms_dot(triangle[2], nx), glms_dot(triangle[2], ny)},
+	mat3s mat;
+
+	for(int i = 0; i < 3; i++) {
+		mat.col[i] = (vec3s) {{1.0f, glms_dot(triangle[i], nx), glms_dot(triangle[i], ny)}};
+	}
+
+	vec3s projected = {{
+		1.0f,
+		glms_dot(point, nx),
+		glms_dot(point, ny),
 	}};
 
-	return glms_mat3_mulv(glms_mat3_inv(mat), point);
+	return glms_mat3_mulv(glms_mat3_inv(mat), projected);
 }
 
 static bool Map_CheckFileSize(const MapHeader *header, fs_file *file) {

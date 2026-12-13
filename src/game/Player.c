@@ -2,6 +2,7 @@
 #include "engine/Game.h"
 #include "engine/Physics.h"
 #include "engine/Movement.h"
+#include "base/Raytrace.h"
 
 void Player_Create(Game *game, Entity *entity) {
 	(void) game;
@@ -22,14 +23,54 @@ void Player_Create(Game *game, Entity *entity) {
 
 	entity->render_obj.type = RENDEROBJECT_MODEL;
 	entity->render_obj.res_model.id = 0;
+	entity->render_obj.res_model.color = (vec3s){{1.0f, 1.0f, 1.0f}};
 }
 
 static float player_time = 0.0f;
 
 void Player_Update(Scene *scene, Entity *entity, float dt) {
-	player_time += dt;
+	/*
+	{
+		player_time += dt;
+		vec3s pos = {{cosf(player_time), 0.5f, sinf(player_time)}};
+		//vec3s pos = {{entity->position.x + -1.0f, entity->position.y + 0.5f, entity->position.z + -1.0f}};
+		vec3s rtx_pos = {{pos.x + 0.5f, pos.y + 0.5f, pos.z + 0.5f}};
+		entity->render_obj.model_matrix = glms_translate_make(pos);
 
-	entity->render_obj.model_matrix = glms_translate_make((vec3s){{cosf(player_time), 0.0f, 0.0f}});
+		entity->render_obj.res_model.color = Raytrace_GetMapModelLight(
+				&scene->map,
+				0,
+				rtx_pos,
+				(vec3s){{0.0f, -1.0f, 0.0f}});
+	}
+	*/
+	{
+		player_time += dt;
+		vec3s pos = {{cosf(player_time) * 2.0f, 1.0f, sinf(player_time)}};
+
+		float u;
+
+		vec3s down = {{0.0f, -1.0f, 0.0f}};
+
+		if(Raytrace_MapModel(&scene->map, 0, pos, down, &u, NULL)) {
+			vec3s point = glms_vec3_add(pos, glms_vec3_scale(down, u));
+			point.x -= 0.5f;
+			point.z -= 0.5f;
+
+			entity->render_obj.model_matrix = glms_translate_make(point);
+		}
+
+		entity->render_obj.res_model.color = Raytrace_GetMapModelLight(
+				&scene->map,
+				0,
+				(vec3s) {{
+					pos.x + 0.5f,
+					pos.y,
+					pos.z + 0.5f,
+				}},
+				down
+				);
+	}
 
 	const bool *keys = SDL_GetKeyboardState(NULL);
 	bool jumped = false;

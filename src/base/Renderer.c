@@ -105,6 +105,8 @@ static bool Renderer_InitModelShader(BaseShaderConfig *cfg, ResourcesGL *resourc
 
 	cfg->u_diffuse = glGetUniformLocation(cfg->id, "u_diffuse");
 
+	cfg->u_color = glGetUniformLocation(cfg->id, "u_color");
+
 	return true;
 }
 
@@ -240,6 +242,13 @@ static void Renderer_RenderModelObject(const Renderer *renderer, const RenderObj
 			renderer->model_shader.u_old_model,
 			1, GL_FALSE,
 			&object->old_model_matrix.raw[0][0]
+			);
+
+	glUniform3f(
+			renderer->model_shader.u_color,
+			object->res_model.color.x,
+			object->res_model.color.y,
+			object->res_model.color.z
 			);
 
 	glActiveTexture(GL_TEXTURE0);

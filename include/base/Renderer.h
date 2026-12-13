@@ -44,6 +44,8 @@ typedef struct BaseShaderConfig {
 
 	int u_diffuse;
 	int u_lightmap;
+
+	int u_color;
 } BaseShaderConfig;
 
 typedef struct Renderer {

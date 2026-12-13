@@ -90,6 +90,7 @@ vec3s Raytrace_GetMapModelLight(const Map *map, MapModelId id, vec3s origin, vec
 		return GLMS_VEC3_ZERO;
 	}
 
+
 	vec3s point = glms_vec3_add(origin, glms_vec3_scale(dir, u));
 
 	return Map_GetLightmapColorForPoint(map, point, triangle_index_start);
@@ -121,22 +122,22 @@ static bool Raytrace_Brush(const Map *map, size_t brush_index, vec3s origin, vec
 	bool found = false;
 
 	for(size_t i = 0; i < brush->num_indices; i += 3) {
-		const MapVertex *v[] = {
-			&Arena_Get(map->vertices, brush->index_start + i + 0),
-			&Arena_Get(map->vertices, brush->index_start + i + 1),
-			&Arena_Get(map->vertices, brush->index_start + i + 2),
+		const vec3s v[] = {
+			Arena_Get(map->vertices, brush->index_start + i + 0).pos,
+			Arena_Get(map->vertices, brush->index_start + i + 1).pos,
+			Arena_Get(map->vertices, brush->index_start + i + 2).pos,
 		};
 
 		float new_u;
 
-		if(!glms_ray_triangle(origin, dir, v[0]->pos, v[1]->pos, v[2]->pos, &new_u)) {
+		if(!glms_ray_triangle(origin, dir, v[0], v[1], v[2], &new_u)) {
 			continue;
 		}
 		
 		if(new_u < 0.0f) continue;
 
 		if(!found || new_u < *u) {
-			*triangle_index_start = i;
+			*triangle_index_start = brush->index_start + i;
 			*u = new_u;
 		}
 
