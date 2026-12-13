@@ -80,10 +80,12 @@ void Map_Init(Map *map, ResourcesGL *resources);
 
 bool Map_Load(Map *map, const char *filename);
 
-void Map_GetDrawIndices(const Map *map, size_t model_index, size_t *offset, size_t *num_indices);
+void Map_GetDrawIndices(const Map *map, MapModelId model_index, size_t *offset, size_t *num_indices);
 
 bool Map_ParseEntityString(Map *map, const char *entity_str);
 
 Polyhedron Map_GetBrushPolyhedron(const Map *map, size_t brush_index);
+
+vec3s Map_GetLightmapColorForPoint(const Map *map, vec3s point, size_t index_start);
 
 #endif

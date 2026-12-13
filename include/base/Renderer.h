@@ -16,6 +16,7 @@ typedef enum RenderObjectType {
 typedef struct ModelRenderObject {
 	ResModelId id;
 	uint32_t frame;
+	vec3s color;
 } ModelRenderObject;
 
 typedef struct RenderObject {
