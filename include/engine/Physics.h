@@ -12,6 +12,8 @@ typedef struct ColInfo {
 
 void Physics_MoveEntities(Scene *scene, float dt);
 
+bool Physics_TestCollisionEntity(const Scene *scene, const Entity *entity);
+
 bool Physics_TestCollisionAABB(const Scene *scene, const AABB *aabb, uint32_t mask);
 
 bool Physics_TestCollisionAABBEx(const Scene *scene, const AABB *aabb, uint32_t mask, const EntityId *ignore, size_t len);

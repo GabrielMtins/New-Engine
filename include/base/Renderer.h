@@ -17,8 +17,8 @@ typedef struct RenderObject {
 	RenderObjectType type;
 
 	union {
-		MapModelId map_model_id;
 		ResModelId res_model_id;
+		MapModelId map_model_id;
 	};
 
 	mat4s old_model_matrix;

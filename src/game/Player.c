@@ -63,5 +63,7 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 	entity->player.view_rotations.y -= scene->input_system.mouse_motion.x * dt * 250.0f;
 
 	scene->render_system.camera.position = AABB_GetCenter(&entity->hitbox.aabb);
+	scene->render_system.camera.position.y = entity->hitbox.aabb.position.y + 0.7185f;
+
 	scene->render_system.camera.rotations = entity->player.view_rotations;
 }

@@ -23,6 +23,7 @@ typedef struct Scene {
 	EntityArena entities;
 
 	Arena_Declare(EntityId, new_entities, SCENE_MAX_ENTITIES);
+	Arena_Declare(EntityId, query_result, SCENE_MAX_ENTITIES);
 
 	EntityId worldspawn_id;
 	EntityId player_id;

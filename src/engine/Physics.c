@@ -1,5 +1,6 @@
 #include "engine/Physics.h"
 
+static void Physics_SolveEntityCollision(Scene *scene, Entity *entity);
 static void Physics_RemoveEntityVelocityComponent(Entity *entity, vec3s separate);
 static bool Physics_IsEntityOnIgnoreList(const Entity *entity, const EntityId *ignore, size_t len);
 static bool Physics_TestCollisionAABBEntity(const Scene *scene, const AABB *aabb, const Entity *entity);
@@ -20,19 +21,20 @@ void Physics_MoveEntities(Scene *scene, float dt) {
 
 		Entity_UpdateAABB(entity);
 
-		for(int i = 0; i < 4; i++) {
-			ColInfo info = Physics_QueryCollisionEntity(scene, entity);
+		if(entity->hitbox.type != HITBOX_AABB) continue;
 
-			if(!info.collision) {
-				break;
-			}
-
-			entity->position = glms_vec3_add(entity->position, info.separate);
-			Entity_UpdateAABB(entity);
-
-			Physics_RemoveEntityVelocityComponent(entity, info.separate);
-		}
+		Physics_SolveEntityCollision(scene, entity);
 	}
+}
+
+bool Physics_TestCollisionEntity(const Scene *scene, const Entity *entity) {
+	return Physics_TestCollisionAABBEx(
+			scene,
+			&entity->hitbox.aabb,
+			entity->hitbox.mask,
+			&entity->id,
+			1
+			);
 }
 
 bool Physics_TestCollisionAABB(const Scene *scene, const AABB *aabb, uint32_t mask) {
@@ -93,6 +95,10 @@ ColInfo Physics_QueryCollisionAABBEx(const Scene *scene, const AABB *aabb, uint3
 		}
 	}
 
+	if(glms_vec3_norm2(info.separate) < 1e-6f) {
+		info.collision = false;
+	}
+
 	return info;
 }
 
@@ -121,6 +127,22 @@ vec3s Physics_ApplyFriction(vec3s velocity, float friction, float dt) {
 	}
 
 	return glms_vec3_scale(velocity, (speed - sub_speed) / speed);
+}
+
+static void Physics_SolveEntityCollision(Scene *scene, Entity *entity) {
+	for(int i = 0; i < 4; i++) {
+		ColInfo info = Physics_QueryCollisionEntity(scene, entity);
+
+		if(!info.collision) {
+			break;
+		}
+
+		entity->position = glms_vec3_add(entity->position, info.separate);
+		Entity_UpdateAABB(entity);
+
+		Physics_RemoveEntityVelocityComponent(entity, info.separate);
+
+	}
 }
 
 static void Physics_RemoveEntityVelocityComponent(Entity *entity, vec3s separate) {

@@ -41,16 +41,16 @@ void Scene_Update(Scene *scene, float dt) {
 
 	scene->physics_time += dt;
 
-	while(scene->physics_time >= PHYSICS_UPDATE_RATE) {
+	while(scene->physics_time >= PHYSICS_DELTA_TIME) {
 		scene->render_system.old_camera = scene->render_system.camera;
 
 		Arena_ForEach(entity, scene->entities) {
-			Entity_Update(scene, entity, PHYSICS_UPDATE_RATE);
+			Entity_Update(scene, entity, PHYSICS_DELTA_TIME);
 		}
 
-		Physics_MoveEntities(scene, PHYSICS_UPDATE_RATE);
+		Physics_MoveEntities(scene, PHYSICS_DELTA_TIME);
 
-		scene->physics_time -= PHYSICS_UPDATE_RATE;
+		scene->physics_time -= PHYSICS_DELTA_TIME;
 
 	}
 
@@ -58,7 +58,7 @@ void Scene_Update(Scene *scene, float dt) {
 }
 
 void Scene_Render(struct Game *game) {
-	RenderSystem_Render(&game->scene.render_system, game, game->scene.physics_time / PHYSICS_UPDATE_RATE);
+	RenderSystem_Render(&game->scene.render_system, game, game->scene.physics_time / PHYSICS_DELTA_TIME);
 }
 
 Entity * Scene_AddEntity(Scene *scene, EntityType type) {
@@ -91,7 +91,7 @@ static void Scene_SetDefaultVars(Scene *scene) {
 	scene->scene_vars = (SceneVars) {
 		.max_speed = 4.0f,
 		.full_max_speed = 6.0f,
-		.air_acceleration = 5.0f,
+		.air_acceleration = 10.0f,
 		.acceleration = 200.0f,
 		.friction = 20,
 		.gravity = {{0.0f, -12.0f, 0.0f}},
