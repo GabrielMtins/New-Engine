@@ -2,9 +2,8 @@
 
 #include "engine/Game.h"
 
-// TODO: add full frame interpolation to rendering.
-// TODO: add step function on collision detection.
 // TODO: add entities to query result on collision
+// TODO: add raytracing functions to Collision.h
 
 // TODO: add default entities (or at least skeletons for them), such as:
 // worldspawn, trigger_once, func_door etc

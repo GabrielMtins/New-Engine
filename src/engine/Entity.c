@@ -28,6 +28,8 @@ void Entity_Create(Game *game, Entity *entity) {
 }
 
 void Entity_Update(struct Scene *scene, Entity *entity, float dt) {
+	entity->render_obj.old_model_matrix = entity->render_obj.model_matrix;
+
 	#define EXPAND_AS_CASE(id, prop, create, update) case id: update(scene, entity, dt); break;
 	switch(entity->type) {
 		FOR_ENTITY_TYPE(EXPAND_AS_CASE);

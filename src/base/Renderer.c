@@ -3,7 +3,7 @@
 
 static bool Renderer_InitModelShader(BaseShaderConfig *cfg, ResourcesGL *resources);
 static bool Renderer_InitMapShader(BaseShaderConfig *cfg, ResourcesGL *resources);
-static void Renderer_BeginRenderingModel(const Renderer *renderer);
+static void Renderer_BeginRenderingModel(const Renderer *renderer, float lerp);
 static void Renderer_BeginRenderingMap(const Renderer *renderer, float lerp);
 static void Renderer_RenderMapObject(const Renderer *renderer, const RenderObject *object);
 static void Renderer_RenderModelObject(const Renderer *renderer, const RenderObject *object);
@@ -35,7 +35,7 @@ void Renderer_BeginRenderingMode(Renderer *renderer, RenderObjectType mode, floa
 
 	switch(mode) {
 		case RENDEROBJECT_MODEL:
-			Renderer_BeginRenderingModel(renderer); // TODO: add lerp
+			Renderer_BeginRenderingModel(renderer, lerp);
 			break;
 
 		case RENDEROBJECT_MAP:
@@ -96,8 +96,13 @@ static bool Renderer_InitModelShader(BaseShaderConfig *cfg, ResourcesGL *resourc
 	}
 
 	cfg->u_model = glGetUniformLocation(cfg->id, "u_model");
+	cfg->u_old_model = glGetUniformLocation(cfg->id, "u_old_model");
 	cfg->u_view = glGetUniformLocation(cfg->id, "u_view");
+	cfg->u_old_view = glGetUniformLocation(cfg->id, "u_old_view");
 	cfg->u_projection = glGetUniformLocation(cfg->id, "u_projection");
+
+	cfg->u_lerp = glGetUniformLocation(cfg->id, "u_lerp");
+
 	cfg->u_diffuse = glGetUniformLocation(cfg->id, "u_diffuse");
 
 	return true;
@@ -124,13 +129,19 @@ static bool Renderer_InitMapShader(BaseShaderConfig *cfg, ResourcesGL *resources
 	return true;
 }
 
-static void Renderer_BeginRenderingModel(const Renderer *renderer) {
+static void Renderer_BeginRenderingModel(const Renderer *renderer, float lerp) {
 	glUseProgram(renderer->model_shader.id);
 
 	glUniformMatrix4fv(
 			renderer->model_shader.u_view,
 			1, GL_FALSE,
 			&renderer->view3d.raw[0][0]
+			);
+
+	glUniformMatrix4fv(
+			renderer->model_shader.u_old_view,
+			1, GL_FALSE,
+			&renderer->old_view3d.raw[0][0]
 			);
 
 	glUniformMatrix4fv(
@@ -143,6 +154,8 @@ static void Renderer_BeginRenderingModel(const Renderer *renderer) {
 			renderer->model_shader.u_diffuse,
 			0
 			);
+
+	glUniform1f(renderer->model_shader.u_lerp, lerp);
 }
 
 static void Renderer_BeginRenderingMap(const Renderer *renderer, float lerp) {
@@ -221,6 +234,12 @@ static void Renderer_RenderModelObject(const Renderer *renderer, const RenderObj
 			renderer->model_shader.u_model,
 			1, GL_FALSE,
 			&object->model_matrix.raw[0][0]
+			);
+
+	glUniformMatrix4fv(
+			renderer->model_shader.u_old_model,
+			1, GL_FALSE,
+			&object->old_model_matrix.raw[0][0]
 			);
 
 	glActiveTexture(GL_TEXTURE0);

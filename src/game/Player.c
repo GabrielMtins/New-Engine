@@ -19,9 +19,18 @@ void Player_Create(Game *game, Entity *entity) {
 	entity->hitbox.type = HITBOX_AABB;
 	entity->hitbox.layer = 1;
 	entity->hitbox.mask = 1;
+
+	entity->render_obj.type = RENDEROBJECT_MODEL;
+	entity->render_obj.res_model.id = 0;
 }
 
+static float player_time = 0.0f;
+
 void Player_Update(Scene *scene, Entity *entity, float dt) {
+	player_time += dt;
+
+	entity->render_obj.model_matrix = glms_translate_make((vec3s){{cosf(player_time), 0.0f, 0.0f}});
+
 	const bool *keys = SDL_GetKeyboardState(NULL);
 	bool jumped = false;
 

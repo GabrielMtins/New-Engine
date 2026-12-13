@@ -59,7 +59,9 @@ static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const ch
 	glBindVertexArray(0);
 }
 
-bool Model_Load(Model *model, ResourcesGL *resources, const char *filename) {
+bool Model_Load(ResModelId id, ResourcesGL *resources, const char *filename) {
+	Model *model = &Arena_Get(resources->models, id);
+
 	fs_file *file;
 
 	if(fs_file_open(global_fs, filename, FS_READ, &file) != FS_SUCCESS) {
