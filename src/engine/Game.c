@@ -8,7 +8,7 @@ bool Game_Init(Game *game) {
 		return false;
 	}
 
-	if(!Renderer_Init(&game->renderer, &game->resources)) {
+	if(!Renderer_Init(&game->renderer, &game->resources, &game->scene.map)) {
 		return false;
 	}
 
@@ -59,7 +59,7 @@ void Game_Loop(Game *game) {
 	Scene_ConstructNewEntities(game);
 	Scene_Update(&game->scene, dt);
 
-	Renderer_RenderClear();
+	Renderer_RenderClear(&game->renderer);
 
 	Scene_Render(game);
 

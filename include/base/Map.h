@@ -80,7 +80,7 @@ void Map_Init(Map *map, ResourcesGL *resources);
 
 bool Map_Load(Map *map, const char *filename);
 
-void Map_Draw(const Map *map, size_t model_index);
+void Map_GetDrawIndices(const Map *map, size_t model_index, size_t *offset, size_t *num_indices);
 
 bool Map_ParseEntityString(Map *map, const char *entity_str);
 

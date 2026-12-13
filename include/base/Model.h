@@ -6,8 +6,4 @@
 
 bool Model_Load(Model *model, ResourcesGL *resources, const char *filename);
 
-void Model_BindTexture(const Model *model);
-
-void Model_DrawFrame(const Model *model, index_t frame);
-
 #endif

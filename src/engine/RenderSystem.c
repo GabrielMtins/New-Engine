@@ -3,8 +3,6 @@
 
 static mat4s Camera_GetView(const Camera *camera);
 static void RenderSystem_SetUpCameraView(const RenderSystem *system, Renderer *renderer);
-static void RenderSystem_SetUpView(RenderObjectType type, Game *game, float lerp);
-static void RenderSystem_RenderObject(const RenderObject *obj, Game *game);
 
 int RenderObject_Compare(const void *a, const void *b) {
 	const RenderObject *o1 = a;
@@ -35,14 +33,16 @@ void RenderSystem_AddEntityObjects(RenderSystem *system, const EntityArena *enti
 void RenderSystem_Render(RenderSystem *system, struct Game *game, float lerp) {
 	RenderSystem_SetUpCameraView(system, &game->renderer);
 
-	const RenderObject *obj, *past = NULL;
+	const RenderObject *obj;
 
 	Arena_ForEach(obj, system->objects) {
-		if(past == NULL || obj->type != past->type) {
-			RenderSystem_SetUpView(obj->type, game, lerp);
-		}
+		Renderer_BeginRenderingMode(
+				&game->renderer,
+				obj->type,
+				lerp
+				);
 
-		RenderSystem_RenderObject(obj, game);
+		Renderer_RenderObject(&game->renderer, obj);
 	}
 
 	Arena_Clear(system->objects);
@@ -63,36 +63,4 @@ static mat4s Camera_GetView(const Camera *camera) {
 static void RenderSystem_SetUpCameraView(const RenderSystem *system, Renderer *renderer) {
 	renderer->old_view3d = Camera_GetView(&system->old_camera);
 	renderer->view3d = Camera_GetView(&system->camera);
-}
-
-static void RenderSystem_SetUpView(RenderObjectType type, Game *game, float lerp) {
-	switch(type) {
-		case RENDEROBJECT_MODEL:
-			Renderer_BeginModelRendering(&game->renderer);
-			break;
-
-		case RENDEROBJECT_MAP:
-			Renderer_BeginMapRendering(&game->renderer, &game->scene.map, lerp);
-			break;
-
-		default:
-			break;
-	}
-}
-
-static void RenderSystem_RenderObject(const RenderObject *obj, Game *game) {
-	Renderer *renderer = &game->renderer;
-	const Map *map = &game->scene.map;
-
-	switch(obj->type) {
-		case RENDEROBJECT_MODEL:
-			break;
-
-		case RENDEROBJECT_MAP:
-			Renderer_RenderMapModel(renderer, map, obj->map_model_id, obj->model_matrix);
-			break;
-
-		default:
-			break;
-	}
 }

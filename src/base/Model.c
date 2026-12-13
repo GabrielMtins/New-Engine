@@ -115,16 +115,3 @@ bool Model_Load(Model *model, ResourcesGL *resources, const char *filename) {
 
 	return true;
 }
-
-void Model_BindTexture(const Model *model) {
-	glBindTexture(GL_TEXTURE_2D, model->texture);
-}
-
-void Model_DrawFrame(const Model *model, index_t frame) {
-	glBindVertexArray(model->vao);
-	glDrawArrays(
-			GL_TRIANGLES,
-			frame * model->num_vertices,
-			model->num_vertices
-			);
-}

@@ -121,15 +121,11 @@ bool Map_Load(Map *map, const char *filename) {
 	return true;
 }
 
-void Map_Draw(const Map *map, size_t model_index) {
+void Map_GetDrawIndices(const Map *map, size_t model_index, size_t *offset, size_t *num_indices) {
 	assert(model_index < map->model_data.len);
 
-	glDrawElements(
-			GL_TRIANGLES,
-			map->model_data.data[model_index].num_indices,
-			GL_UNSIGNED_INT,
-			(const void *) (map->model_data.data[model_index].index_start * sizeof(uint32_t))
-			);
+	*offset = map->model_data.data[model_index].index_start * sizeof(uint32_t);
+	*num_indices = map->model_data.data[model_index].num_indices;
 }
 
 Polyhedron Map_GetBrushPolyhedron(const Map *map, size_t brush_index) {

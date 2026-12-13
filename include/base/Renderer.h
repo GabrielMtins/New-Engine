@@ -13,11 +13,16 @@ typedef enum RenderObjectType {
 	RENDEROBJECT_SPRITE2D,
 } RenderObjectType;
 
+typedef struct ModelRenderObject {
+	ResModelId id;
+	uint32_t frame;
+} ModelRenderObject;
+
 typedef struct RenderObject {
 	RenderObjectType type;
 
 	union {
-		ResModelId res_model_id;
+		ModelRenderObject res_model;
 		MapModelId map_model_id;
 	};
 
@@ -28,6 +33,7 @@ typedef struct RenderObject {
 typedef struct BaseShaderConfig {
 	GLuint id;
 
+	int u_old_model;
 	int u_model;
 	int u_old_view;
 	int u_view;
@@ -45,19 +51,20 @@ typedef struct Renderer {
 
 	mat4s old_view3d, view3d;
 	mat4s projection3d;
+
+	const ResourcesGL *resources;
+	const Map *map;
+
+	RenderObjectType mode;
 } Renderer;
 
-bool Renderer_Init(Renderer *renderer, ResourcesGL *resources);
+bool Renderer_Init(Renderer *renderer, ResourcesGL *resources, const Map *map);
 
-void Renderer_RenderClear(void);
+void Renderer_RenderClear(Renderer *renderer);
 
-void Renderer_BeginModelRendering(Renderer *renderer);
+void Renderer_BeginRenderingMode(Renderer *renderer, RenderObjectType mode, float lerp);
 
-void Renderer_RenderModel(Renderer *renderer, Model *model, index_t frame, mat4s model_matrix);
-
-void Renderer_BeginMapRendering(Renderer *renderer, Map *map, float lerp);
-
-void Renderer_RenderMapModel(Renderer *renderer, const Map *map, size_t model_index, mat4s model_matrix);
+void Renderer_RenderObject(const Renderer *renderer, const RenderObject *object);
 
 void Renderer_RenderPresent(ContextSDL *ctx);
 
