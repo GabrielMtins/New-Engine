@@ -1,14 +1,6 @@
 #include "base/Renderer.h"
 #include "embed/Shaders.h"
 
-#define ShaderCfg_GetUniform(cfg, data) \
-	do { \
-		(cfg)->data = glGetUniformLocation((cfg)->id, #data); \
-		if((cfg)->data < 0) { \
-			Log_Error("[Renderer] Failed to get uniform for: " #data " in shader program: %u\n", cfg->id); \
-		} \
-	} while(0)
-
 static bool Renderer_InitModelShader(BaseShaderConfig *cfg, ResourcesGL *resources);
 static bool Renderer_InitMapShader(BaseShaderConfig *cfg, ResourcesGL *resources);
 static void Renderer_BeginRenderingModel(const Renderer *renderer, float lerp);

@@ -20,9 +20,8 @@ typedef struct Model {
 } Model;
 
 typedef struct SpriteBatch {
-	float norm_cell_width;
-	float norm_cell_height;
-
+	size_t cell_width, cell_height;
+	float norm_cell_width, norm_cell_height;
 	size_t num_cells_x;
 
 	GLuint texture;

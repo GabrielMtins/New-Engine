@@ -3,12 +3,6 @@
 #define Model_GetVerticesByteSize(model) ((model).num_vertices * (model).num_frames * sizeof(ModelVertex))
 #define Header_GetVerticesByteSize(header) ((header).num_vertices * (header).num_frames * sizeof(ModelVertex))
 
-typedef struct ModelVertex {
-	vec3s position;
-	vec3s normal;
-	vec2s uv;
-} ModelVertex;
-
 typedef struct ModelHeader {
 	char magic[4];
 	uint32_t num_vertices;

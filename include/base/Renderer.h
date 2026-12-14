@@ -6,6 +6,14 @@
 #include "base/Model.h"
 #include "base/Map.h"
 
+#define ShaderCfg_GetUniform(cfg, data) \
+	do { \
+		(cfg)->data = glGetUniformLocation((cfg)->id, #data); \
+		if((cfg)->data < 0) { \
+			Log_Error("[Renderer] Failed to get uniform for: " #data " in shader program: %u\n", cfg->id); \
+		} \
+	} while(0)
+
 typedef enum RenderObjectType {
 	RENDEROBJECT_NONE = 0,
 	RENDEROBJECT_MODEL,
@@ -59,6 +67,8 @@ typedef struct Renderer {
 	const Map *map;
 
 	RenderObjectType mode;
+
+	ivec2s dimensions;
 } Renderer;
 
 bool Renderer_Init(Renderer *renderer, ResourcesGL *resources, const Map *map);
