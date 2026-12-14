@@ -2,7 +2,17 @@
 #include "engine/Game.h"
 #include "engine/Physics.h"
 
-#define TRIGGER_UPDATE_MS 33
+#define BRUSH_UPDATE_MS 33
+
+static bool BrushEntity_ShouldUpdate(Scene *scene, Entity *entity);
+
+static bool BrushEntity_ShouldUpdate(Scene *scene, Entity *entity) {
+	if(scene->tick < entity->next_think) return false;
+
+	entity->next_think = scene->tick + BRUSH_UPDATE_MS;
+
+	return true;
+}
 
 // ======== WORLDSPAWN ========
 
@@ -30,9 +40,7 @@ void Trigger_Create(Game *game, Entity *entity) {
 void TriggerOnce_Update(Scene *scene, Entity *entity, float dt) {
 	(void) dt;
 
-	if(scene->tick < entity->next_think) return;
-
-	entity->next_think = scene->tick + TRIGGER_UPDATE_MS;
+	if(!BrushEntity_ShouldUpdate(scene, entity)) return;
 
 	if(!Physics_TestCollisionEntity(scene, entity)) {
 		return;
@@ -56,4 +64,63 @@ static void Helper_TriggerEntityWithName(Scene *scene, StringArenaIndex name) {
 			entity->triggered = true;
 		}
 	}
+}
+
+// ====== FUNC_* =======
+
+void FuncDoor_Create(Game *game, Entity *entity) {
+	entity->hitbox.type = HITBOX_MAP;
+	entity->render_obj.type = RENDEROBJECT_MAP;
+	entity->hitbox.layer = 1;
+
+	entity->func.door.movement = (vec3s) {{0.0f, 2.0f, 0.0f}};
+	entity->func.door.speed = 1.0f;
+
+	entity->func.door.position_close = entity->position;
+	entity->func.door.time = glms_vec3_norm(entity->func.door.movement) / entity->func.door.speed;
+}
+
+void FuncDoor_Update(Scene *scene, Entity *entity, float dt) {
+	if(!BrushEntity_ShouldUpdate(scene, entity)) return;
+
+	FuncDoorState new_state = entity->func.door.state;
+
+	switch(entity->func.door.state) {
+		case FUNCDOOR_CLOSE:
+			if(entity->triggered) {
+				new_state = FUNCDOOR_OPENING;
+			}
+			break;
+
+		case FUNCDOOR_OPENING:
+			entity->func.door.perc += dt / entity->func.door.time;
+
+			if(entity->func.door.perc > 1.0f) {
+				entity->func.door.perc = 1.0f;
+				new_state = FUNCDOOR_OPEN;
+			}
+			break;
+
+		case FUNCDOOR_OPEN:
+			/*
+			if(entity->triggered) {
+				new_state = FUNCDOOR_CLOSING;
+			}
+			*/
+			break;
+
+		default:
+			break;
+	}
+
+	entity->func.door.state = new_state;
+
+	entity->position = glms_vec3_add(
+			entity->func.door.position_close,
+			glms_vec3_scale(entity->func.door.movement, entity->func.door.perc)
+			);
+
+	entity->render_obj.model_matrix = glms_translate_make(entity->position);
+
+	entity->triggered = false;
 }

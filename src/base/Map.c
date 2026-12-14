@@ -66,7 +66,7 @@ void Map_Init(Map *map, ResourcesGL *resources) {
 	glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(MapVertex), (void *) offsetof(MapVertex, uv_lightmap));
 	glEnableVertexAttribArray(3);
 
-	glVertexAttribPointer(4, 1, GL_INT, GL_FALSE, sizeof(MapVertex), (void *) offsetof(MapVertex, texture_index));
+	glVertexAttribIPointer(4, 1, GL_INT, sizeof(MapVertex), (void *) offsetof(MapVertex, texture_index));
 	glEnableVertexAttribArray(4);
 
 	glBindVertexArray(0);
@@ -320,6 +320,8 @@ static bool Map_LoadTextureLayer(const char *filename, size_t layer) {
 	int w, h;
 	void *image_data = ResourcesGL_LoadImageFromFile(path, &w, &h, 4);
 
+	assert(w == MAP_TEXTURE_SIZE && h == MAP_TEXTURE_SIZE);
+
 	free(path);
 
 	if(!image_data) {
@@ -331,7 +333,7 @@ static bool Map_LoadTextureLayer(const char *filename, size_t layer) {
 			GL_TEXTURE_2D_ARRAY,
 			0, 
 			0, 0, layer,
-			w, h, 1,
+			MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE, 1,
 			GL_RGBA,
 			GL_UNSIGNED_BYTE,
 			image_data

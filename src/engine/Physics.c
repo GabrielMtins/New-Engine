@@ -268,16 +268,20 @@ static ColInfo Physics_QueryCollisionAABBEntity(const Scene *scene, const AABB *
 		case HITBOX_AABB:
 			info.collision = Collision_Separate2AABB(
 					aabb,
-					&(AABB) {
-						.position = glms_vec3_sub(aabb->position, entity->position),
-						.size = aabb->size
-					},
+					&entity->hitbox.aabb,
 					&info.separate
 					);
 			break;
 
 		case HITBOX_MAP:
-			info = Physics_QueryCollisionAABBMapModel(scene, aabb, entity->hitbox.map_model_id);
+			info = Physics_QueryCollisionAABBMapModel(
+					scene,
+					&(AABB) {
+						.position = glms_vec3_sub(aabb->position, entity->position),
+						.size = aabb->size
+					},
+					entity->hitbox.map_model_id
+					);
 			break;
 	}
 

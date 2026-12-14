@@ -198,6 +198,7 @@ static void Renderer_BeginRenderingMap(const Renderer *renderer, float lerp) {
 
 	glActiveTexture(GL_TEXTURE1);
 	glBindTexture(GL_TEXTURE_2D, renderer->map->lightmap.texture);
+
 	glBindVertexArray(renderer->map->vao);
 }
 
