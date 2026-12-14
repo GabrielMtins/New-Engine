@@ -69,20 +69,16 @@ static void Helper_TriggerEntityWithName(Scene *scene, StringArenaIndex name) {
 // ====== FUNC_* =======
 
 void FuncDoor_Create(Game *game, Entity *entity) {
+	(void) game;
 	entity->hitbox.type = HITBOX_MAP;
 	entity->render_obj.type = RENDEROBJECT_MAP;
 	entity->hitbox.layer = 1;
-
-	entity->func.door.movement = (vec3s) {{0.0f, 2.0f, 0.0f}};
-	entity->func.door.speed = 1.0f;
 
 	entity->func.door.position_close = entity->position;
 	entity->func.door.time = glms_vec3_norm(entity->func.door.movement) / entity->func.door.speed;
 }
 
 void FuncDoor_Update(Scene *scene, Entity *entity, float dt) {
-	if(!BrushEntity_ShouldUpdate(scene, entity)) return;
-
 	FuncDoorState new_state = entity->func.door.state;
 
 	switch(entity->func.door.state) {
@@ -102,11 +98,18 @@ void FuncDoor_Update(Scene *scene, Entity *entity, float dt) {
 			break;
 
 		case FUNCDOOR_OPEN:
-			/*
 			if(entity->triggered) {
 				new_state = FUNCDOOR_CLOSING;
 			}
-			*/
+			break;
+
+		case FUNCDOOR_CLOSING:
+			entity->func.door.perc -= dt / entity->func.door.time;
+
+			if(entity->func.door.perc < 0.0f) {
+				entity->func.door.perc = 0.0f;
+				new_state = FUNCDOOR_CLOSE;
+			}
 			break;
 
 		default:

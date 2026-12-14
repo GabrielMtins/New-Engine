@@ -4,9 +4,7 @@
 
 // TODO: add entities to query result on collision
 // TODO: add a data structure to optimize search, collision and raytracing in worldspawn
-
-// TODO: add default entities (or at least skeletons for them), such as:
-// worldspawn, trigger_once, func_door etc
+// TODO: add sprites 3d/decals
 
 static Game game = {0};
 

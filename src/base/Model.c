@@ -35,9 +35,9 @@ static bool Model_CheckFileSize(fs_file *file, ModelHeader *header) {
 }
 
 static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data) {
-	model->vao = ResourcesGL_GetAvailVAO(resources);
-	model->vbo = ResourcesGL_GetAvailBO(resources);
-	model->texture = ResourcesGL_GetAvailTexture(resources);
+	model->vao = ResourcesGL_GetAvail(resources, vaos);
+	model->vbo = ResourcesGL_GetAvail(resources, bos);
+	model->texture = ResourcesGL_GetAvail(resources, textures);
 
 	glBindVertexArray(model->vao);
 	glBindBuffer(GL_ARRAY_BUFFER, model->vbo);
@@ -59,9 +59,7 @@ static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const ch
 	glBindVertexArray(0);
 }
 
-bool Model_Load(ResModelId id, ResourcesGL *resources, const char *filename) {
-	Model *model = &Arena_Get(resources->models, id);
-
+bool Model_Load(Model *model, ResourcesGL *resources, const char *filename) {
 	fs_file *file;
 
 	if(fs_file_open(global_fs, filename, FS_READ, &file) != FS_SUCCESS) {

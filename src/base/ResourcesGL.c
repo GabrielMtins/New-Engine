@@ -35,32 +35,6 @@ bool ResourcesGL_Init(ResourcesGL *resources) {
 	return true;
 }
 
-GLuint ResourcesGL_GetAvailVAO(ResourcesGL *resources) {
-	assert(!Arena_IsFull(resources->vaos));
-
-	return Arena_PushUnitialized(resources->vaos);
-}
-
-GLuint ResourcesGL_GetAvailBO(ResourcesGL *resources) {
-	assert(!Arena_IsFull(resources->bos));
-
-	return Arena_PushUnitialized(resources->bos);
-}
-
-GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources) {
-	assert(!Arena_IsFull(resources->textures));
-
-	return Arena_PushUnitialized(resources->textures);
-}
-
-ResModelId ResourcesGL_GetAvailModel(ResourcesGL *resources) {
-	assert(!Arena_IsFull(resources->models));
-
-	Arena_PushZero(resources->models);
-
-	return resources->models.len - 1;
-}
-
 void * ResourcesGL_LoadImageFromFile(const char *filename, int *w, int *h, int channels) {
 	void *file_data;
 	size_t file_data_size;
@@ -91,6 +65,15 @@ void * ResourcesGL_LoadImageFromFile(const char *filename, int *w, int *h, int c
 	}
 
 	return image;
+}
+
+void * ResourcesGL_LoadImageFromMem(const void *data, size_t size, int *w, int *h, int channels) {
+	return stbi_load_from_memory(
+			data,
+			size,
+			w, h, NULL,
+			channels
+			);
 }
 
 bool ResourcesGL_LoadTextureFromFile(GLuint texture, const char *filename) {
@@ -168,7 +151,7 @@ void ResourcesGL_SetTextureRGBAData(GLuint texture, const void *data, size_t wid
 	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-GLuint ResourcesGL_GetShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src) {
+GLuint ResourcesGL_CompileShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src) {
 	assert(!Arena_IsFull(resources->shaders));
 
 	GLuint vertex = ResourcesGL_CreateShader(GL_VERTEX_SHADER, vertex_src);

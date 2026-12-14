@@ -1,19 +1,11 @@
 #include "engine/Scene.h"
 #include "engine/Game.h"
 
-#define EXPAND_AS_STRING(id, ...) #id,
-static const char *str_type_names[] = {
-	"None",
-	FOR_ENTITY_TYPE(EXPAND_AS_STRING)
-	FOR_DEFAULT_ENTITY_TYPE(EXPAND_AS_STRING)
-};
-#undef EXPAND_AS_STRING
-
 #define DEFAULT_PARSING_TABLE(DO) 
 
 #define PARSE_VEC3(map, def, key, value) Parser_GetEntityValueVec3(map, def, key, &(value))
 #define PARSE_STRINDEX(map, def, key, value) Parser_GetEntityValue(map, def, key, &(value))
-#define PARSE_FLOAT(map, def, key, value) Parser_GetEntityFloat(map, def, key, &(value))
+#define PARSE_FLOAT(map, def, key, value) Parser_GetEntityValueFloat(map, def, key, &(value))
 #define PARSE_INT(map, def, key, value) \
 	do { \
 		int tmp; \
@@ -49,11 +41,17 @@ static void Parser_ParseEntity(Scene *scene, const MapEntityDef *def) {
 
 	Parser_ParseDefaultValues(entity, &scene->map, def);
 
+	#define EXPAND_PARSE_DATA(str, data, macro) (macro(&scene->map, def, str, entity->data));
+	#define EXPAND_AS_CASE(klassname, id, FOR_PARSING_TABLE) case id: { FOR_PARSING_TABLE(EXPAND_PARSE_DATA) } break;
 	switch(type) {
+		FOR_ENTITY_PARSE(EXPAND_AS_CASE)
+		FOR_DEFAULT_ENTITY_PARSE(EXPAND_AS_CASE)
+
 		default:
-			Log_Warning("[Scene] Parsing implementation was not made to this type: %s\n", str_type_names[type]);
 			break;
 	}
+	#undef EXPAND_PARSE_DATA
+	#undef EXPAND_AS_CASE
 }
 
 static void Parser_ParseDefaultValues(Entity *entity, const Map *map, const MapEntityDef *def) {

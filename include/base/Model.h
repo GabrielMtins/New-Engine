@@ -4,6 +4,6 @@
 #include "base/Global.h"
 #include "base/ResourcesGL.h"
 
-bool Model_Load(ResModelId id, ResourcesGL *resources, const char *filename);
+bool Model_Load(Model *model, ResourcesGL *resources, const char *filename);
 
 #endif

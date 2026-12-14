@@ -37,9 +37,9 @@ bool Game_Init(Game *game) {
 		return false;
 	}
 
-	ResModelId id = ResourcesGL_GetAvailModel(&game->resources);
+	Model *model = &ResourcesGL_GetAvail(&game->resources, models);
 
-	Model_Load(id, &game->resources, "cube.mdl");
+	Model_Load(model, &game->resources, "cube.mdl");
 
 	InputSystem_AddInputKey(&game->scene.input_system, INPUT_FORWARD, SDL_SCANCODE_W);
 

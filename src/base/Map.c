@@ -44,11 +44,11 @@ static void Map_PrecomputeBarycentricMatrices(Map *map);
 static void Map_BuildBuffers(Map *map);
 
 void Map_Init(Map *map, ResourcesGL *resources) {
-	map->vao = ResourcesGL_GetAvailVAO(resources);
-	map->vbo = ResourcesGL_GetAvailBO(resources);
-	map->ebo = ResourcesGL_GetAvailBO(resources);
-	map->lightmap.texture = ResourcesGL_GetAvailTexture(resources);
-	map->textures = ResourcesGL_GetAvailTexture(resources);
+	map->vao = ResourcesGL_GetAvail(resources, vaos);
+	map->vbo = ResourcesGL_GetAvail(resources, bos);
+	map->ebo = ResourcesGL_GetAvail(resources, bos);
+	map->lightmap.texture = ResourcesGL_GetAvail(resources, textures);
+	map->textures = ResourcesGL_GetAvail(resources, textures);
 
 	glBindVertexArray(map->vao);
 	glBindBuffer(GL_ARRAY_BUFFER, map->vbo);
@@ -392,20 +392,13 @@ static bool Map_LoadLightmap(Map *map, const MapHeader *header, fs_file *file) {
 	if(header->lightmap_size == 0) return true;
 
 	void *raw = malloc(header->lightmap_size);
-	int width, height;
+	int width = 0, height = 0;
 
 	fs_file_read(file, raw, header->lightmap_size, NULL);
 
 	sfree(map->lightmap.data);
 
-	map->lightmap.data = stbi_load_from_memory(
-			raw, header->lightmap_size,
-			&width,
-			&height,
-			NULL,
-			3
-			);
-
+	map->lightmap.data = ResourcesGL_LoadImageFromMem(raw, header->lightmap_size, &width, &height, 3);
 	map->lightmap.width = width;
 	map->lightmap.height = height;
 

@@ -1,6 +1,14 @@
 #include "base/Renderer.h"
 #include "embed/Shaders.h"
 
+#define ShaderCfg_GetUniform(cfg, data) \
+	do { \
+		(cfg)->data = glGetUniformLocation((cfg)->id, #data); \
+		if((cfg)->data < 0) { \
+			Log_Error("[Renderer] Failed to get uniform for: " #data " in shader program: %u\n", cfg->id); \
+		} \
+	} while(0)
+
 static bool Renderer_InitModelShader(BaseShaderConfig *cfg, ResourcesGL *resources);
 static bool Renderer_InitMapShader(BaseShaderConfig *cfg, ResourcesGL *resources);
 static void Renderer_BeginRenderingModel(const Renderer *renderer, float lerp);
@@ -89,44 +97,39 @@ void Renderer_BeginModelRendering(Renderer *renderer) {
 
 
 static bool Renderer_InitModelShader(BaseShaderConfig *cfg, ResourcesGL *resources) {
-	cfg->id = ResourcesGL_GetShaderProgram(resources, model_vs, model_fs);
+	cfg->id = ResourcesGL_CompileShaderProgram(resources, model_vs, model_fs);
 
 	if(!cfg->id) {
 		return false;
 	}
 
-	cfg->u_model = glGetUniformLocation(cfg->id, "u_model");
-	cfg->u_old_model = glGetUniformLocation(cfg->id, "u_old_model");
-	cfg->u_view = glGetUniformLocation(cfg->id, "u_view");
-	cfg->u_old_view = glGetUniformLocation(cfg->id, "u_old_view");
-	cfg->u_projection = glGetUniformLocation(cfg->id, "u_projection");
-
-	cfg->u_lerp = glGetUniformLocation(cfg->id, "u_lerp");
-
-	cfg->u_diffuse = glGetUniformLocation(cfg->id, "u_diffuse");
-
-	cfg->u_color = glGetUniformLocation(cfg->id, "u_color");
+	ShaderCfg_GetUniform(cfg, u_model);
+	ShaderCfg_GetUniform(cfg, u_old_model);
+	ShaderCfg_GetUniform(cfg, u_view);
+	ShaderCfg_GetUniform(cfg, u_old_view);
+	ShaderCfg_GetUniform(cfg, u_projection);
+	ShaderCfg_GetUniform(cfg, u_lerp);
+	ShaderCfg_GetUniform(cfg, u_diffuse);
+	ShaderCfg_GetUniform(cfg, u_color);
 
 	return true;
 }
 
 static bool Renderer_InitMapShader(BaseShaderConfig *cfg, ResourcesGL *resources) {
-	cfg->id = ResourcesGL_GetShaderProgram(resources, map_vs, map_fs);
+	cfg->id = ResourcesGL_CompileShaderProgram(resources, map_vs, map_fs);
 
 	if(!cfg->id) {
 		return false;
 	}
 
-	cfg->u_model = glGetUniformLocation(cfg->id, "u_model");
-	cfg->u_old_model = glGetUniformLocation(cfg->id, "u_old_model");
-	cfg->u_view = glGetUniformLocation(cfg->id, "u_view");
-	cfg->u_old_view = glGetUniformLocation(cfg->id, "u_old_view");
-	cfg->u_projection = glGetUniformLocation(cfg->id, "u_projection");
-
-	cfg->u_lerp = glGetUniformLocation(cfg->id, "u_lerp");
-
-	cfg->u_diffuse = glGetUniformLocation(cfg->id, "u_diffuse");
-	cfg->u_lightmap = glGetUniformLocation(cfg->id, "u_lightmap");
+	ShaderCfg_GetUniform(cfg, u_model);
+	ShaderCfg_GetUniform(cfg, u_old_model);
+	ShaderCfg_GetUniform(cfg, u_view);
+	ShaderCfg_GetUniform(cfg, u_old_view);
+	ShaderCfg_GetUniform(cfg, u_projection);
+	ShaderCfg_GetUniform(cfg, u_lerp);
+	ShaderCfg_GetUniform(cfg, u_diffuse);
+	ShaderCfg_GetUniform(cfg, u_lightmap);
 
 	return true;
 }

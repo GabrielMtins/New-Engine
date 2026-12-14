@@ -5,7 +5,10 @@
 #include "base/Arena.h"
 #include "config/EngineConfig.h"
 
+#define ResourcesGL_GetAvail(resources, data) Arena_PushUnitialized((resources)->data)
+
 typedef uint32_t ResModelId;
+typedef uint32_t SpriteBatchId;
 
 typedef struct Model {
 	GLuint vao;
@@ -16,12 +19,15 @@ typedef struct Model {
 	size_t num_frames;
 } Model;
 
-typedef struct Texture2D {
-	GLuint id;
+typedef struct SpriteBatch {
+	GLuint texture_id;
 
 	int width;
 	int height;
-} Texture2D;
+
+	int cell_width;
+	int cell_height;
+} SpriteBatch;
 
 typedef struct ResourcesGL {
 	Arena_Declare(GLuint, vaos, RESOURCES_MAX_VAOS);
@@ -30,19 +36,14 @@ typedef struct ResourcesGL {
 	Arena_Declare(GLuint, shaders, RESOURCES_MAX_SHADERS);
 
 	Arena_Declare(Model, models, RESOURCES_MAX_MODELS);
+	Arena_Declare(SpriteBatch, sprite_batches, RESOURCES_MAX_SPRITE_BATCHES);
 } ResourcesGL;
 
 bool ResourcesGL_Init(ResourcesGL *resources);
 
-GLuint ResourcesGL_GetAvailVAO(ResourcesGL *resources);
-
-GLuint ResourcesGL_GetAvailBO(ResourcesGL *resources);
-
-GLuint ResourcesGL_GetAvailTexture(ResourcesGL *resources);
-
-ResModelId ResourcesGL_GetAvailModel(ResourcesGL *resources);
-
 void * ResourcesGL_LoadImageFromFile(const char *filename, int *w, int *h, int channels);
+
+void * ResourcesGL_LoadImageFromMem(const void *data, size_t size, int *w, int *h, int channels);
 
 bool ResourcesGL_LoadTextureFromFile(GLuint texture, const char *filename);
 
@@ -52,7 +53,7 @@ void ResourcesGL_SetTextureRGBData(GLuint texture, const void *data, size_t widt
 
 void ResourcesGL_SetTextureRGBAData(GLuint texture, const void *data, size_t width, size_t height);
 
-GLuint ResourcesGL_GetShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src);
+GLuint ResourcesGL_CompileShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src);
 
 void ResourcesGL_Destroy(ResourcesGL *resources);
 
