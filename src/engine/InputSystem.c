@@ -19,7 +19,7 @@ void InputSystem_AddInputMouse(InputSystem *system, uint32_t id, uint32_t key) {
 void InputSystem_Update(InputSystem *system, ContextSDL *ctx) {
 	system->old_input_state = system->input_state;
 	system->mouse_motion = ctx->mouse_motion;
-	system->window_size = (vec2s){{ctx->width, ctx->height}};
+	system->window_size = (vec2s){{ctx->dimensions.x, ctx->dimensions.y}};
 	SDL_GetMouseState(&system->mouse_position.x, &system->mouse_position.y);
 
 	for(size_t i = 0; i < INPUTSYSTEM_MAX_INPUTS; i++) {

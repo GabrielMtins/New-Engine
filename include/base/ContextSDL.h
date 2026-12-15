@@ -8,7 +8,7 @@ typedef struct ContextSDL {
 	SDL_Window *window;
 	SDL_GLContext gl;
 
-	int width, height;
+	ivec2s dimensions;
 
 	vec2s mouse_motion;
 } ContextSDL;

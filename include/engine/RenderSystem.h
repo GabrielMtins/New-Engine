@@ -17,10 +17,12 @@ typedef struct RenderSystem {
 	Camera camera, old_camera;
 } RenderSystem;
 
-void RenderSystem_AddObject(RenderSystem *system, const RenderObject *obj);
+void RenderSystem_AddRenderObject(RenderSystem *system, const RenderObject *obj);
 
 void RenderSystem_AddEntityObjects(RenderSystem *system, const EntityArena *entities);
 
-void RenderSystem_Render(RenderSystem *system, struct Game *game, float lerp);
+void RenderSystem_Clear(RenderSystem *system);
+
+void RenderSystem_Render(const RenderSystem *system, struct Game *game, float lerp);
 
 #endif

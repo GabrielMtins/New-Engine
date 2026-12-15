@@ -1,4 +1,5 @@
 #include "engine/Game.h"
+#include "base/Sprite.h"
 #include "base/Map.h"
 #include "engine/Physics.h"
 #include <stdio.h>
@@ -23,15 +24,13 @@ bool Game_Init(Game *game) {
 	fs_mount(global_fs, "./res", NULL, FS_READ);
 
 	Collision_Init();
+	Sprite_InitModels(&game->resources);
 
 	Map_Init(&game->scene.map, &game->resources);
 
 	game->renderer.projection3d = glms_perspective(glm_rad(60.0f), 1.33f, 0.1f, 100.0f);
 	game->renderer.view3d = glms_mat4_identity();
 	game->running = true;
-
-	glEnable(GL_CULL_FACE);
-	glCullFace(GL_BACK);
 
 	if(!Scene_LoadMap(game, "test.bnf")) {
 		return false;
@@ -40,6 +39,8 @@ bool Game_Init(Game *game) {
 	Model *model = &ResourcesGL_GetAvail(&game->resources, models);
 
 	Model_Load(model, &game->resources, "cube.mdl");
+
+	SpriteBatch_Load(&ResourcesGL_GetAvail(&game->resources, sprite_batches), &game->resources, "tilemap.png", 16, 16);
 
 	InputSystem_AddInputKey(&game->scene.input_system, INPUT_FORWARD, SDL_SCANCODE_W);
 
@@ -62,7 +63,7 @@ void Game_Loop(Game *game) {
 	Scene_ConstructNewEntities(game);
 	Scene_Update(&game->scene, dt);
 
-	Renderer_RenderClear(&game->renderer);
+	Renderer_RenderClear(&game->renderer, game->ctx.dimensions);
 
 	Scene_Render(game);
 

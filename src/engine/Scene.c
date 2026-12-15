@@ -38,10 +38,13 @@ void Scene_ConstructNewEntities(struct Game *game) {
 
 void Scene_Update(Scene *scene, float dt) {
 	Entity *entity;
+	bool add_entities_to_render = false;
 
 	scene->physics_time += dt;
 
 	while(scene->physics_time >= PHYSICS_DELTA_TIME) {
+		RenderSystem_Clear(&scene->render_system);
+
 		scene->render_system.old_camera = scene->render_system.camera;
 
 		Arena_ForEach(entity, scene->entities) {
@@ -53,9 +56,12 @@ void Scene_Update(Scene *scene, float dt) {
 		scene->physics_time -= PHYSICS_DELTA_TIME;
 		scene->tick += 1000 / PHYSICS_TICK_RATE;
 
+		add_entities_to_render = true;
 	}
 
-	RenderSystem_AddEntityObjects(&scene->render_system, &scene->entities);
+	if(add_entities_to_render) {
+		RenderSystem_AddEntityObjects(&scene->render_system, &scene->entities);
+	}
 }
 
 void Scene_Render(struct Game *game) {

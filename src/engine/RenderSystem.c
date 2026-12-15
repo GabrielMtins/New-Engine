@@ -11,7 +11,7 @@ int RenderObject_Compare(const void *a, const void *b) {
 	return (int) o1->type - (int) o2->type;
 }
 
-void RenderSystem_AddObject(RenderSystem *system, const RenderObject *obj) {
+void RenderSystem_AddRenderObject(RenderSystem *system, const RenderObject *obj) {
 	if(obj->type == RENDEROBJECT_NONE) return;
 
 	Arena_Push(system->objects, *obj);
@@ -30,7 +30,11 @@ void RenderSystem_AddEntityObjects(RenderSystem *system, const EntityArena *enti
 	Arena_Sort(system->objects, RenderObject_Compare);
 }
 
-void RenderSystem_Render(RenderSystem *system, struct Game *game, float lerp) {
+void RenderSystem_Clear(RenderSystem *system) {
+	Arena_Clear(system->objects);
+}
+
+void RenderSystem_Render(const RenderSystem *system, struct Game *game, float lerp) {
 	RenderSystem_SetUpCameraView(system, &game->renderer);
 
 	const RenderObject *obj;
@@ -44,8 +48,6 @@ void RenderSystem_Render(RenderSystem *system, struct Game *game, float lerp) {
 
 		Renderer_RenderObject(&game->renderer, obj);
 	}
-
-	Arena_Clear(system->objects);
 }
 
 static mat4s Camera_GetView(const Camera *camera) {

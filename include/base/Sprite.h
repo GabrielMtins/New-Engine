@@ -17,6 +17,6 @@ bool SpriteBatch_Load(SpriteBatch *batch, ResourcesGL *resources, const char *fi
 
 mat3s SpriteBatch_GetUVMatrix(const SpriteBatch *batch, size_t cell);
 
-mat3s SpriteBatch_GetPositionMatrix(vec2s position, const SpriteBatch *batch);
+mat3s SpriteBatch_GetPositionMatrix(const SpriteBatch *batch, vec2s position);
 
 #endif

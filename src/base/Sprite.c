@@ -6,13 +6,13 @@ typedef struct SpriteVertex2D {
 } SpriteVertex2D;
 
 static const SpriteVertex2D sprite_vertices_2d[] = {
+	{{{0.0f, 1.0f}}, {{0.0f, 1.0f}}},
+	{{{1.0f, 0.0f}}, {{1.0f, 0.0f}}},
 	{{{0.0f, 0.0f}}, {{0.0f, 0.0f}}},
-	{{{1.0f, 0.0f}}, {{1.0f, 0.0f}}},
-	{{{0.0f, 1.0f}}, {{0.0f, 1.0f}}},
 
-	{{{1.0f, 0.0f}}, {{1.0f, 0.0f}}},
-	{{{1.0f, 1.0f}}, {{1.0f, 1.0f}}},
 	{{{0.0f, 1.0f}}, {{0.0f, 1.0f}}},
+	{{{1.0f, 1.0f}}, {{1.0f, 1.0f}}},
+	{{{1.0f, 0.0f}}, {{1.0f, 0.0f}}},
 };
 
 static SpriteModel sprite_model_2d = {0};
@@ -74,14 +74,14 @@ mat3s SpriteBatch_GetUVMatrix(const SpriteBatch *batch, size_t cell) {
 	return transform;
 }
 
-mat3s SpriteBatch_GetPositionMatrix(vec2s position, const SpriteBatch *batch) {
+mat3s SpriteBatch_GetPositionMatrix(const SpriteBatch *batch, vec2s position) {
 	mat3s transform = glms_mat3_identity();
 
 	transform = glms_scale2d(
 			transform,
 			(vec2s) {{
 				batch->cell_width,
-				batch->cell_height
+				batch->cell_height,
 			}}
 			);
 
@@ -95,7 +95,7 @@ mat3s SpriteBatch_GetPositionMatrix(vec2s position, const SpriteBatch *batch) {
 
 static void Sprite_InitModel2D(ResourcesGL *resources) {
 	sprite_model_2d.vao = ResourcesGL_GetAvail(resources, vaos);
-	sprite_model_2d.vbo = ResourcesGL_GetAvail(resources, vaos);
+	sprite_model_2d.vbo = ResourcesGL_GetAvail(resources, bos);
 
 	glBindVertexArray(sprite_model_2d.vao);
 	glBindBuffer(GL_ARRAY_BUFFER, sprite_model_2d.vbo);

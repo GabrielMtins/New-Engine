@@ -8,12 +8,12 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 
 	Log_Print("[ContextSDL] Initialized SDL successfully!\n");
 
-	ctx->width = 1200;
-	ctx->height = 900;
+	ctx->dimensions.x = 1200;
+	ctx->dimensions.y = 900;
 
 	ctx->window = SDL_CreateWindow(
 			WINDOW_NAME,
-			ctx->width, ctx->height,
+			ctx->dimensions.x, ctx->dimensions.y,
 			SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
 			);
 
@@ -46,7 +46,7 @@ bool ContextSDL_Init(ContextSDL *ctx) {
 	Log_Print("[ContextSDL] Loaded OpenGL functions.\n");
 
 	glEnable(GL_DEPTH_TEST);
-	glViewport(0, 0, ctx->width, ctx->height);
+	glViewport(0, 0, ctx->dimensions.x, ctx->dimensions.y);
 
 	SDL_SetWindowRelativeMouseMode(ctx->window, true);
 
@@ -66,13 +66,13 @@ bool ContextSDL_PollEvents(ContextSDL *ctx) {
 				break;
 
 			case SDL_EVENT_WINDOW_RESIZED:
-				ctx->width = event.window.data1;
-				ctx->height = event.window.data2;
+				ctx->dimensions.x = event.window.data1;
+				ctx->dimensions.y = event.window.data2;
 				break;
 
 			case SDL_EVENT_MOUSE_MOTION:
-				ctx->mouse_motion.x = event.motion.xrel / ctx->width;
-				ctx->mouse_motion.y = event.motion.yrel / ctx->height;
+				ctx->mouse_motion.x = event.motion.xrel / ctx->dimensions.x;
+				ctx->mouse_motion.y = event.motion.yrel / ctx->dimensions.y;
 				break;
 		}
 	}

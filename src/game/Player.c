@@ -116,4 +116,19 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 	scene->render_system.camera.position.y = entity->hitbox.aabb.position.y + 0.7185f;
 
 	scene->render_system.camera.rotations = entity->player.view_rotations;
+
+	{
+		RenderObject obj = {
+			.type = RENDEROBJECT_SPRITE2D,
+			.sprite2d = (Sprite2DRenderObject) {
+				.id = 0,
+				.cell = 0,
+			},
+		};
+
+		obj.sprite2d.position = (vec2s) {{0.0f, 0.0f}};
+		obj.sprite2d.old_position = (vec2s) {{0.0f, 0.0f}};
+
+		RenderSystem_AddRenderObject(&scene->render_system, &obj);
+	}
 }
