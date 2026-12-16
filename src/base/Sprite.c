@@ -48,6 +48,7 @@ bool SpriteBatch_Load(SpriteBatch *batch, ResourcesGL *resources, const char *fi
 	batch->num_cells_x = w / cell_width;
 
 	ResourcesGL_SetTextureRGBAData(batch->texture, image, w, h);
+	ResourcesGL_SetTextureModeNearest(batch->texture);
 
 	return true;
 }
@@ -77,17 +78,17 @@ mat3s SpriteBatch_GetUVMatrix(const SpriteBatch *batch, size_t cell) {
 mat3s SpriteBatch_GetPositionMatrix(const SpriteBatch *batch, vec2s position) {
 	mat3s transform = glms_mat3_identity();
 
+	transform = glms_translate2d(
+			transform,
+			position
+			);
+
 	transform = glms_scale2d(
 			transform,
 			(vec2s) {{
 				batch->cell_width,
 				batch->cell_height,
 			}}
-			);
-
-	transform = glms_translate2d(
-			transform,
-			position
 			);
 
 	return transform;

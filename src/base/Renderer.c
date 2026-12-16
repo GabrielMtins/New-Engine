@@ -35,7 +35,7 @@ bool Renderer_Init(Renderer *renderer, ResourcesGL *resources, const Map *map) {
 	success &= Renderer_InitSprite2DShader(&renderer->sprite2d_shader, resources);
 
 	renderer->projection_cfg.fov_y = glm_rad(60.0f);
-	renderer->projection_cfg.logical_size = (ivec2s) {{320, 240}};
+	renderer->projection_cfg.logical_size = (ivec2s) {{400, 300}};
 	renderer->old_view3d = glms_mat4_identity();
 	renderer->map = map;
 	renderer->resources = resources;

@@ -117,17 +117,17 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 
 	scene->render_system.camera.rotations = entity->player.view_rotations;
 
-	{
+	for(int i = 0; i < 16; i++) {
 		RenderObject obj = {
 			.type = RENDEROBJECT_SPRITE2D,
 			.sprite2d = (Sprite2DRenderObject) {
 				.id = 0,
-				.cell = 0,
+				.cell = i,
 			},
 		};
 
-		obj.sprite2d.position = (vec2s) {{0.0f, 0.0f}};
-		obj.sprite2d.old_position = (vec2s) {{0.0f, 0.0f}};
+		obj.sprite2d.position = (vec2s) {{i * 16, 0.0f}};
+		obj.sprite2d.old_position = obj.sprite2d.position;
 
 		RenderSystem_AddRenderObject(&scene->render_system, &obj);
 	}

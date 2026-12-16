@@ -151,6 +151,13 @@ void ResourcesGL_SetTextureRGBAData(GLuint texture, const void *data, size_t wid
 	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
+void ResourcesGL_SetTextureModeNearest(GLuint texture) {
+	glBindTexture(GL_TEXTURE_2D, texture);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+}
+
 GLuint ResourcesGL_CompileShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src) {
 	assert(!Arena_IsFull(resources->shaders));
 
