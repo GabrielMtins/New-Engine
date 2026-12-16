@@ -41,9 +41,7 @@ typedef struct Sprite3DRenderObject {
 	SpriteBatchId id;
 	uint32_t cell;
 	vec3s color;
-	vec3s position;
-	vec3s old_position;
-	float height;
+	vec2s size;
 } Sprite3DRenderObject;
 
 typedef struct RenderObject {

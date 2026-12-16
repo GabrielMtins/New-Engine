@@ -18,10 +18,10 @@ static const SpriteVertex2D sprite2d_vertices[] = {
 };
 
 static const SpriteVertex3D sprite3d_vertices[] = {
-	{{{-0.5f, -0.5f, 0.0f}}, {{0.0f, 1.0f}}},
-	{{{+0.5f, -0.5f, 0.0f}}, {{1.0f, 1.0f}}},
-	{{{+0.5f, +0.5f, 0.0f}}, {{1.0f, 0.0f}}},
-	{{{-0.5f, +0.5f, 0.0f}}, {{0.0f, 0.0f}}},
+	{{{-0.5f, -0.0f, 0.0f}}, {{0.0f, 1.0f}}},
+	{{{+0.5f, -0.0f, 0.0f}}, {{1.0f, 1.0f}}},
+	{{{+0.5f, +1.0f, 0.0f}}, {{1.0f, 0.0f}}},
+	{{{-0.5f, +1.0f, 0.0f}}, {{0.0f, 0.0f}}},
 };
 
 static SpriteModel sprite2d_model = {0};
@@ -110,14 +110,11 @@ mat3s Sprite2D_GetPositionMatrix(const SpriteBatch *batch, vec2s position) {
 	return transform;
 }
 
-mat4s Sprite3D_GetPositionMatrix(const SpriteBatch *batch, vec3s position, float height) {
-	float width = height * batch->cell_width / batch->cell_height;
-
+mat4s Sprite3D_GetPositionMatrix(vec3s position, vec2s size) {
 	mat4s transform = glms_mat4_identity();
 
 	transform = glms_translate(transform, position);
-	transform = glms_scale(transform, (vec3s) {{width, height, 0.0f}});
-	transform = glms_translate_y(transform, 0.5f);
+	transform = glms_scale(transform, (vec3s) {{size.x, size.y, 0.0f}});
 
 	return transform;
 }

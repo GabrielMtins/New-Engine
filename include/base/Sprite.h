@@ -21,6 +21,6 @@ mat3s SpriteBatch_GetUVMatrix(const SpriteBatch *batch, size_t cell);
 
 mat3s Sprite2D_GetPositionMatrix(const SpriteBatch *batch, vec2s position);
 
-mat4s Sprite3D_GetPositionMatrix(const SpriteBatch *batch, vec3s position, float height);
+mat4s Sprite3D_GetPositionMatrix(vec3s position, vec2s size);
 
 #endif

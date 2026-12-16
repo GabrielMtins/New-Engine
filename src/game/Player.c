@@ -138,13 +138,13 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 			.sprite3d = (Sprite3DRenderObject) {
 				.id = 0,
 				.cell = 0,
-				.height = 1.0f,
-				.color = {{1.0f, 1.0f, 1.0f}}
+				.color = {{1.0f, 1.0f, 1.0f}},
+				.size = {{1.0f, 1.0f}}
 			},
 		};
 
-		obj.sprite3d.position = (vec3s) {{0.0f, 0.0f, 1.0f}};
-		obj.sprite3d.old_position = obj.sprite3d.position;
+		obj.model_matrix = glms_mat4_identity();
+		obj.old_model_matrix = obj.model_matrix;
 
 		RenderSystem_AddRenderObject(&scene->render_system, &obj);
 	}

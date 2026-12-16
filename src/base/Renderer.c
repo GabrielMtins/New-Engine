@@ -346,8 +346,8 @@ static void Renderer_RenderSprite3DObject(const Renderer *renderer, const Render
 			object->sprite3d.id
 			);
 
-	glUniformMat4s(renderer->sprite3d_shader.u_model, Sprite3D_GetPositionMatrix(batch, object->sprite3d.position, object->sprite3d.height));
-	glUniformMat4s(renderer->sprite3d_shader.u_old_model, Sprite3D_GetPositionMatrix(batch, object->sprite3d.old_position, object->sprite3d.height));
+	glUniformMat4s(renderer->sprite3d_shader.u_model, object->model_matrix);
+	glUniformMat4s(renderer->sprite3d_shader.u_old_model, object->old_model_matrix);
 	glUniformMat3s(renderer->sprite3d_shader.u_uv_transform, SpriteBatch_GetUVMatrix(batch, object->sprite3d.cell));
 
 	glUniform3f(renderer->sprite3d_shader.u_color, object->sprite3d.color.r, object->sprite3d.color.g, object->sprite3d.color.b);
