@@ -125,9 +125,24 @@ static void Renderer_UpdateProjectionMatrices(Renderer *renderer) {
 			100.0f
 			);
 
+	vec2s min = (vec2s) {{0.0f, 0.0f}};
+	vec2s max = (vec2s) {{renderer->projection_cfg.logical_size.x, renderer->projection_cfg.logical_size.y}};
+	vec2s correction = GLMS_VEC2_ZERO;
+	float actual_ratio = (float) renderer->dimensions.x / renderer->dimensions.y;
+	float expected_ratio = (float) max.x / max.y;
+
+	if(actual_ratio > expected_ratio) {
+		correction.x = (max.y * actual_ratio - max.x) * 0.5f;
+	} else {
+		correction.y = (max.x / actual_ratio - max.y) * 0.5f;
+	}
+
+	min = glms_vec2_sub(min, correction);
+	max = glms_vec2_add(max, correction);
+
 	renderer->projection2d = glms_ortho(
-			0.0f, renderer->projection_cfg.logical_size.x,
-			renderer->projection_cfg.logical_size.y, 0.0f,
+			min.x, max.x,
+			max.y, min.y,
 			-1.0f,
 			1.0f
 			);

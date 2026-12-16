@@ -71,8 +71,14 @@ bool ContextSDL_PollEvents(ContextSDL *ctx) {
 				break;
 
 			case SDL_EVENT_MOUSE_MOTION:
-				ctx->mouse_motion.x = event.motion.xrel / ctx->dimensions.x;
-				ctx->mouse_motion.y = event.motion.yrel / ctx->dimensions.y;
+				ctx->mouse_motion.x = event.motion.xrel;
+				ctx->mouse_motion.y = event.motion.yrel;
+
+				ctx->mouse_motion = glms_vec2_divs(
+						ctx->mouse_motion,
+						ctx->dimensions.y < ctx->dimensions.x
+						? ctx->dimensions.y : ctx->dimensions.x
+						);
 				break;
 		}
 	}
