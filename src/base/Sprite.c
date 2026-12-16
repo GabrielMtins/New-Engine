@@ -5,26 +5,42 @@ typedef struct SpriteVertex2D {
 	vec2s uv;
 } SpriteVertex2D;
 
-static const SpriteVertex2D sprite_vertices_2d[] = {
-	{{{0.0f, 1.0f}}, {{0.0f, 1.0f}}},
-	{{{1.0f, 0.0f}}, {{1.0f, 0.0f}}},
-	{{{0.0f, 0.0f}}, {{0.0f, 0.0f}}},
+typedef struct SpriteVertex3D {
+	vec3s position;
+	vec2s uv;
+} SpriteVertex3D;
 
+static const SpriteVertex2D sprite2d_vertices[] = {
 	{{{0.0f, 1.0f}}, {{0.0f, 1.0f}}},
 	{{{1.0f, 1.0f}}, {{1.0f, 1.0f}}},
 	{{{1.0f, 0.0f}}, {{1.0f, 0.0f}}},
+	{{{0.0f, 0.0f}}, {{0.0f, 0.0f}}},
 };
 
-static SpriteModel sprite_model_2d = {0};
+static const SpriteVertex3D sprite3d_vertices[] = {
+	{{{-0.5f, -0.5f, 0.0f}}, {{0.0f, 1.0f}}},
+	{{{+0.5f, -0.5f, 0.0f}}, {{1.0f, 1.0f}}},
+	{{{+0.5f, +0.5f, 0.0f}}, {{1.0f, 0.0f}}},
+	{{{-0.5f, +0.5f, 0.0f}}, {{0.0f, 0.0f}}},
+};
 
-static void Sprite_InitModel2D(ResourcesGL *resources);
+static SpriteModel sprite2d_model = {0};
+static SpriteModel sprite3d_model = {0};
+
+static void Sprite2D_InitModel(ResourcesGL *resources);
+static void Sprite3D_InitModel(ResourcesGL *resources);
 
 void Sprite_InitModels(ResourcesGL *resources) {
-	Sprite_InitModel2D(resources);
+	Sprite2D_InitModel(resources);
+	Sprite3D_InitModel(resources);
 }
 
-const SpriteModel * Sprite_GetModel2D(void) {
-	return &sprite_model_2d;
+const SpriteModel * Sprite2D_GetModel(void) {
+	return &sprite2d_model;
+}
+
+const SpriteModel * Sprite3D_GetModel(void) {
+	return &sprite3d_model;
 }
 
 bool SpriteBatch_Load(SpriteBatch *batch, ResourcesGL *resources, const char *filename, size_t cell_width, size_t cell_height) {
@@ -75,7 +91,7 @@ mat3s SpriteBatch_GetUVMatrix(const SpriteBatch *batch, size_t cell) {
 	return transform;
 }
 
-mat3s SpriteBatch_GetPositionMatrix(const SpriteBatch *batch, vec2s position) {
+mat3s Sprite2D_GetPositionMatrix(const SpriteBatch *batch, vec2s position) {
 	mat3s transform = glms_mat3_identity();
 
 	transform = glms_translate2d(
@@ -94,12 +110,24 @@ mat3s SpriteBatch_GetPositionMatrix(const SpriteBatch *batch, vec2s position) {
 	return transform;
 }
 
-static void Sprite_InitModel2D(ResourcesGL *resources) {
-	sprite_model_2d.vao = ResourcesGL_GetAvail(resources, vaos);
-	sprite_model_2d.vbo = ResourcesGL_GetAvail(resources, bos);
+mat4s Sprite3D_GetPositionMatrix(const SpriteBatch *batch, vec3s position, float height) {
+	float width = height * batch->cell_width / batch->cell_height;
 
-	glBindVertexArray(sprite_model_2d.vao);
-	glBindBuffer(GL_ARRAY_BUFFER, sprite_model_2d.vbo);
+	mat4s transform = glms_mat4_identity();
+
+	transform = glms_translate(transform, position);
+	transform = glms_scale(transform, (vec3s) {{width, height, 0.0f}});
+	transform = glms_translate_y(transform, 0.5f);
+
+	return transform;
+}
+
+static void Sprite2D_InitModel(ResourcesGL *resources) {
+	sprite2d_model.vao = ResourcesGL_GetAvail(resources, vaos);
+	sprite2d_model.vbo = ResourcesGL_GetAvail(resources, bos);
+
+	glBindVertexArray(sprite2d_model.vao);
+	glBindBuffer(GL_ARRAY_BUFFER, sprite2d_model.vbo);
 
 	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex2D), (void *) offsetof(SpriteVertex2D, position));
 	glEnableVertexAttribArray(0);
@@ -108,8 +136,30 @@ static void Sprite_InitModel2D(ResourcesGL *resources) {
 
 	glBufferData(
 			GL_ARRAY_BUFFER,
-			sizeof(sprite_vertices_2d),
-			sprite_vertices_2d,
+			sizeof(sprite2d_vertices),
+			sprite2d_vertices,
+			GL_STATIC_DRAW
+			);
+
+	glBindVertexArray(0);
+}
+
+static void Sprite3D_InitModel(ResourcesGL *resources) {
+	sprite3d_model.vao = ResourcesGL_GetAvail(resources, vaos);
+	sprite3d_model.vbo = ResourcesGL_GetAvail(resources, bos);
+
+	glBindVertexArray(sprite3d_model.vao);
+	glBindBuffer(GL_ARRAY_BUFFER, sprite3d_model.vbo);
+
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex3D), (void *) offsetof(SpriteVertex3D, position));
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex3D), (void *) offsetof(SpriteVertex3D, uv));
+	glEnableVertexAttribArray(1);
+
+	glBufferData(
+			GL_ARRAY_BUFFER,
+			sizeof(sprite3d_vertices),
+			sprite3d_vertices,
 			GL_STATIC_DRAW
 			);
 

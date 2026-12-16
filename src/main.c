@@ -4,7 +4,7 @@
 
 // TODO: add entities to query result on collision
 // TODO: add a data structure to optimize search, collision and raytracing in worldspawn
-// TODO: add sprites 3d/decals
+// TODO: add decals
 
 static Game game = {0};
 

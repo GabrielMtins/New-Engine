@@ -131,4 +131,21 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 
 		RenderSystem_AddRenderObject(&scene->render_system, &obj);
 	}
+
+	{
+		RenderObject obj = {
+			.type = RENDEROBJECT_SPRITE3D,
+			.sprite3d = (Sprite3DRenderObject) {
+				.id = 0,
+				.cell = 0,
+				.height = 1.0f,
+				.color = {{1.0f, 1.0f, 1.0f}}
+			},
+		};
+
+		obj.sprite3d.position = (vec3s) {{0.0f, 0.0f, 1.0f}};
+		obj.sprite3d.old_position = obj.sprite3d.position;
+
+		RenderSystem_AddRenderObject(&scene->render_system, &obj);
+	}
 }

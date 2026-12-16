@@ -2,29 +2,37 @@
 #include "base/Sprite.h"
 #include "embed/Shaders.h"
 
-#define Renderer_UniformMat4(loc, mat) \
+#define glUniformMat4s(loc, mat) \
 	glUniformMatrix4fv( \
 			loc, \
 			1, GL_FALSE, \
 			&(mat).raw[0][0] \
 			)
 
-#define Renderer_UniformMat3(loc, mat) \
+#define glUniformMat3s(loc, mat) \
 	glUniformMatrix3fv( \
 			loc, \
 			1, GL_FALSE, \
 			&(mat).raw[0][0] \
 			)
 
+#define glUniform(loc, value) _Generic((value), \
+		mat3s: glUniformMat3s, \
+		float: glUniform1f \
+		)(loc, value)
+
 static void Renderer_UpdateProjectionMatrices(Renderer *renderer);
 static bool Renderer_InitModelShader(BaseShaderConfig *cfg, ResourcesGL *resources);
 static bool Renderer_InitMapShader(BaseShaderConfig *cfg, ResourcesGL *resources);
-static bool Renderer_InitSprite2DShader(Sprite2DShaderConfig *cfg, ResourcesGL *resources);
+static bool Renderer_InitSprite3DShader(BaseShaderConfig *cfg, ResourcesGL *resources);
+static bool Renderer_InitSprite2DShader(BaseShaderConfig *cfg, ResourcesGL *resources);
 static void Renderer_BeginRenderingModel(const Renderer *renderer, float lerp);
 static void Renderer_BeginRenderingMap(const Renderer *renderer, float lerp);
+static void Renderer_BeginRenderingSprite3D(const Renderer *renderer, float lerp);
 static void Renderer_BeginRenderingSprite2D(const Renderer *renderer, float lerp);
 static void Renderer_RenderMapObject(const Renderer *renderer, const RenderObject *object);
 static void Renderer_RenderModelObject(const Renderer *renderer, const RenderObject *object);
+static void Renderer_RenderSprite3DObject(const Renderer *renderer, const RenderObject *object);
 static void Renderer_RenderSprite2DObject(const Renderer *renderer, const RenderObject *object);
 
 bool Renderer_Init(Renderer *renderer, ResourcesGL *resources, const Map *map) {
@@ -33,6 +41,7 @@ bool Renderer_Init(Renderer *renderer, ResourcesGL *resources, const Map *map) {
 	success &= Renderer_InitModelShader(&renderer->model_shader, resources);
 	success &= Renderer_InitMapShader(&renderer->map_shader, resources);
 	success &= Renderer_InitSprite2DShader(&renderer->sprite2d_shader, resources);
+	success &= Renderer_InitSprite3DShader(&renderer->sprite3d_shader, resources);
 
 	renderer->projection_cfg.fov_y = glm_rad(60.0f);
 	renderer->projection_cfg.logical_size = (ivec2s) {{400, 300}};
@@ -76,6 +85,10 @@ void Renderer_BeginRenderingMode(Renderer *renderer, RenderObjectType mode, floa
 			Renderer_BeginRenderingMap(renderer, lerp);
 			break;
 
+		case RENDEROBJECT_SPRITE3D:
+			Renderer_BeginRenderingSprite3D(renderer, lerp);
+			break;
+
 		case RENDEROBJECT_SPRITE2D:
 			Renderer_BeginRenderingSprite2D(renderer, lerp);
 			break;
@@ -95,6 +108,10 @@ void Renderer_RenderObject(const Renderer *renderer, const RenderObject *object)
 			Renderer_RenderMapObject(renderer, object);
 			break;
 
+		case RENDEROBJECT_SPRITE3D:
+			Renderer_RenderSprite3DObject(renderer, object);
+			break;
+
 		case RENDEROBJECT_SPRITE2D:
 			Renderer_RenderSprite2DObject(renderer, object);
 			break;
@@ -111,8 +128,8 @@ void Renderer_RenderPresent(ContextSDL *ctx) {
 void Renderer_BeginModelRendering(Renderer *renderer) {
 	glUseProgram(renderer->model_shader.id);
 
-	Renderer_UniformMat4(renderer->model_shader.u_view, renderer->view3d);
-	Renderer_UniformMat4(renderer->model_shader.u_projection, renderer->projection3d);
+	glUniformMat4s(renderer->model_shader.u_view, renderer->view3d);
+	glUniformMat4s(renderer->model_shader.u_projection, renderer->projection3d);
 
 	glUniform1i(renderer->model_shader.u_diffuse, 0);
 }
@@ -186,7 +203,27 @@ static bool Renderer_InitMapShader(BaseShaderConfig *cfg, ResourcesGL *resources
 	return true;
 }
 
-static bool Renderer_InitSprite2DShader(Sprite2DShaderConfig *cfg, ResourcesGL *resources) {
+static bool Renderer_InitSprite3DShader(BaseShaderConfig *cfg, ResourcesGL *resources) {
+	cfg->id = ResourcesGL_CompileShaderProgram(resources, sprite3d_vs, sprite3d_fs);
+
+	if(!cfg->id) {
+		return false;
+	}
+
+	ShaderCfg_GetUniform(cfg, u_model);
+	ShaderCfg_GetUniform(cfg, u_old_model);
+	ShaderCfg_GetUniform(cfg, u_view);
+	ShaderCfg_GetUniform(cfg, u_old_view);
+	ShaderCfg_GetUniform(cfg, u_projection);
+	ShaderCfg_GetUniform(cfg, u_lerp);
+	ShaderCfg_GetUniform(cfg, u_diffuse);
+	ShaderCfg_GetUniform(cfg, u_uv_transform);
+	ShaderCfg_GetUniform(cfg, u_color);
+
+	return true;
+}
+
+static bool Renderer_InitSprite2DShader(BaseShaderConfig *cfg, ResourcesGL *resources) {
 	cfg->id = ResourcesGL_CompileShaderProgram(resources, sprite2d_vs, sprite2d_fs);
 
 	if(!cfg->id) {
@@ -206,9 +243,9 @@ static bool Renderer_InitSprite2DShader(Sprite2DShaderConfig *cfg, ResourcesGL *
 static void Renderer_BeginRenderingModel(const Renderer *renderer, float lerp) {
 	glUseProgram(renderer->model_shader.id);
 
-	Renderer_UniformMat4(renderer->model_shader.u_view, renderer->view3d);
-	Renderer_UniformMat4(renderer->model_shader.u_old_view, renderer->old_view3d);
-	Renderer_UniformMat4(renderer->model_shader.u_projection, renderer->projection3d);
+	glUniformMat4s(renderer->model_shader.u_view, renderer->view3d);
+	glUniformMat4s(renderer->model_shader.u_old_view, renderer->old_view3d);
+	glUniformMat4s(renderer->model_shader.u_projection, renderer->projection3d);
 
 	glUniform1i(renderer->model_shader.u_diffuse, 0);
 
@@ -218,23 +255,13 @@ static void Renderer_BeginRenderingModel(const Renderer *renderer, float lerp) {
 static void Renderer_BeginRenderingMap(const Renderer *renderer, float lerp) {
 	glUseProgram(renderer->map_shader.id);
 
-	Renderer_UniformMat4(renderer->map_shader.u_view, renderer->view3d);
-
-	Renderer_UniformMat4(renderer->map_shader.u_old_view, renderer->old_view3d);
-
-	Renderer_UniformMat4(renderer->map_shader.u_projection, renderer->projection3d);
+	glUniformMat4s(renderer->map_shader.u_view, renderer->view3d);
+	glUniformMat4s(renderer->map_shader.u_old_view, renderer->old_view3d);
+	glUniformMat4s(renderer->map_shader.u_projection, renderer->projection3d);
 
 	glUniform1f(renderer->map_shader.u_lerp, lerp);
-
-	glUniform1i(
-			renderer->map_shader.u_diffuse,
-			0
-			);
-
-	glUniform1i(
-			renderer->map_shader.u_lightmap,
-			1
-			);
+	glUniform1i(renderer->map_shader.u_diffuse, 0);
+	glUniform1i(renderer->map_shader.u_lightmap, 1);
 
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D_ARRAY, renderer->map->textures);
@@ -245,21 +272,34 @@ static void Renderer_BeginRenderingMap(const Renderer *renderer, float lerp) {
 	glBindVertexArray(renderer->map->vao);
 }
 
+static void Renderer_BeginRenderingSprite3D(const Renderer *renderer, float lerp) {
+	glDisable(GL_CULL_FACE);
+	glUseProgram(renderer->sprite3d_shader.id);
+	glUniform1i(renderer->sprite3d_shader.u_diffuse, 0);
+	glUniform1f(renderer->sprite3d_shader.u_lerp, lerp);
+
+	glUniformMat4s(renderer->sprite3d_shader.u_projection, renderer->projection3d);
+	glUniformMat4s(renderer->sprite3d_shader.u_view, renderer->view3d);
+	glUniformMat4s(renderer->sprite3d_shader.u_old_view, renderer->old_view3d);
+
+	glBindVertexArray(Sprite3D_GetModel()->vao);
+}
+
 static void Renderer_BeginRenderingSprite2D(const Renderer *renderer, float lerp) {
 	glDisable(GL_DEPTH_TEST);
 	glUseProgram(renderer->sprite2d_shader.id);
 	glUniform1i(renderer->sprite2d_shader.u_diffuse, 0);
 	glUniform1f(renderer->sprite2d_shader.u_lerp, lerp);
 
-	Renderer_UniformMat4(renderer->sprite2d_shader.u_projection, renderer->projection2d);
+	glUniformMat4s(renderer->sprite2d_shader.u_projection, renderer->projection2d);
 
-	glBindVertexArray(Sprite_GetModel2D()->vao);
+	glBindVertexArray(Sprite2D_GetModel()->vao);
 }
 
 static void Renderer_RenderMapObject(const Renderer *renderer, const RenderObject *object) {
-	Renderer_UniformMat4(renderer->map_shader.u_old_model, object->old_model_matrix);
+	glUniformMat4s(renderer->map_shader.u_old_model, object->old_model_matrix);
 
-	Renderer_UniformMat4(renderer->map_shader.u_model, object->model_matrix);
+	glUniformMat4s(renderer->map_shader.u_model, object->model_matrix);
 
 	size_t offset, num_indices;
 
@@ -279,8 +319,8 @@ static void Renderer_RenderModelObject(const Renderer *renderer, const RenderObj
 			object->res_model.id
 			);
 
-	Renderer_UniformMat4(renderer->model_shader.u_model, object->model_matrix);
-	Renderer_UniformMat4(renderer->model_shader.u_old_model, object->old_model_matrix);
+	glUniformMat4s(renderer->model_shader.u_model, object->model_matrix);
+	glUniformMat4s(renderer->model_shader.u_old_model, object->old_model_matrix);
 
 	glUniform3f(
 			renderer->model_shader.u_color,
@@ -300,18 +340,36 @@ static void Renderer_RenderModelObject(const Renderer *renderer, const RenderObj
 			);
 }
 
+static void Renderer_RenderSprite3DObject(const Renderer *renderer, const RenderObject *object) {
+	const SpriteBatch *batch = &Arena_Get(
+			renderer->resources->sprite_batches,
+			object->sprite3d.id
+			);
+
+	glUniformMat4s(renderer->sprite3d_shader.u_model, Sprite3D_GetPositionMatrix(batch, object->sprite3d.position, object->sprite3d.height));
+	glUniformMat4s(renderer->sprite3d_shader.u_old_model, Sprite3D_GetPositionMatrix(batch, object->sprite3d.old_position, object->sprite3d.height));
+	glUniformMat3s(renderer->sprite3d_shader.u_uv_transform, SpriteBatch_GetUVMatrix(batch, object->sprite3d.cell));
+
+	glUniform3f(renderer->sprite3d_shader.u_color, object->sprite3d.color.r, object->sprite3d.color.g, object->sprite3d.color.b);
+
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, batch->texture);
+
+	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
+}
+
 static void Renderer_RenderSprite2DObject(const Renderer *renderer, const RenderObject *object) {
 	const SpriteBatch *batch = &Arena_Get(
 			renderer->resources->sprite_batches,
 			object->sprite2d.id
 			);
 
-	Renderer_UniformMat3(renderer->sprite2d_shader.u_model, SpriteBatch_GetPositionMatrix(batch, object->sprite2d.position));
-	Renderer_UniformMat3(renderer->sprite2d_shader.u_old_model, SpriteBatch_GetPositionMatrix(batch, object->sprite2d.old_position));
-	Renderer_UniformMat3(renderer->sprite2d_shader.u_uv_transform, SpriteBatch_GetUVMatrix(batch, object->sprite2d.cell));
+	glUniformMat3s(renderer->sprite2d_shader.u_model, Sprite2D_GetPositionMatrix(batch, object->sprite2d.position));
+	glUniformMat3s(renderer->sprite2d_shader.u_old_model, Sprite2D_GetPositionMatrix(batch, object->sprite2d.old_position));
+	glUniformMat3s(renderer->sprite2d_shader.u_uv_transform, SpriteBatch_GetUVMatrix(batch, object->sprite2d.cell));
 
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, batch->texture);
 
-	glDrawArrays(GL_TRIANGLES, 0, 6);
+	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
 }

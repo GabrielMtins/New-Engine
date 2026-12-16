@@ -5,6 +5,7 @@
 #include "base/ResourcesGL.h"
 #include "base/Model.h"
 #include "base/Map.h"
+#include "cglm/types-struct.h"
 
 #define ShaderCfg_GetUniform(cfg, data) \
 	do { \
@@ -18,6 +19,7 @@ typedef enum RenderObjectType {
 	RENDEROBJECT_NONE = 0,
 	RENDEROBJECT_MAP,
 	RENDEROBJECT_MODEL,
+	RENDEROBJECT_SPRITE3D,
 	RENDEROBJECT_SPRITE2D,
 } RenderObjectType;
 
@@ -35,12 +37,22 @@ typedef struct Sprite2DRenderObject {
 	vec2s old_position;
 } Sprite2DRenderObject;
 
+typedef struct Sprite3DRenderObject {
+	SpriteBatchId id;
+	uint32_t cell;
+	vec3s color;
+	vec3s position;
+	vec3s old_position;
+	float height;
+} Sprite3DRenderObject;
+
 typedef struct RenderObject {
 	RenderObjectType type;
 
 	union {
 		ModelRenderObject res_model;
 		Sprite2DRenderObject sprite2d;
+		Sprite3DRenderObject sprite3d;
 		MapModelId map_model_id;
 	};
 
@@ -57,6 +69,8 @@ typedef struct BaseShaderConfig {
 	int u_view;
 	int u_projection;
 
+	int u_uv_transform;
+
 	int u_lerp;
 
 	int u_diffuse;
@@ -65,24 +79,11 @@ typedef struct BaseShaderConfig {
 	int u_color;
 } BaseShaderConfig;
 
-typedef struct Sprite2DShaderConfig {
-	GLuint id;
-
-	int u_model;
-	int u_old_model;
-	int u_projection;
-
-	int u_uv_transform;
-
-	int u_lerp;
-
-	int u_diffuse;
-} Sprite2DShaderConfig;
-
 typedef struct Renderer {
 	BaseShaderConfig model_shader;
 	BaseShaderConfig map_shader;
-	Sprite2DShaderConfig sprite2d_shader;
+	BaseShaderConfig sprite3d_shader;
+	BaseShaderConfig sprite2d_shader;
 
 	mat4s old_view3d, view3d;
 	mat4s projection3d;
