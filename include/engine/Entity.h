@@ -96,6 +96,8 @@ void Entity_Create(struct Game *game, Entity *entity);
 
 void Entity_Update(struct Scene *scene, Entity *entity, float dt);
 
+void Entity_Kill(Entity *entity);
+
 bool Entity_IdEquals(EntityId id1, EntityId id2);
 
 #endif

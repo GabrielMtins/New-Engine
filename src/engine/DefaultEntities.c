@@ -37,28 +37,66 @@ void Trigger_Create(Game *game, Entity *entity) {
 	entity->hitbox.type = HITBOX_MAP;
 	entity->hitbox.mask = COLLISION_TRIGGERABLE;
 	entity->render_obj.type = RENDEROBJECT_MAP;
+
+	entity->trigger.state = TRIGGERSTATE_SEARCH;
 }
 
-void TriggerOnce_Update(Scene *scene, Entity *entity, float dt) {
+void Trigger_Update(Scene *scene, Entity *entity, float dt) {
 	(void) dt;
+	if(!entity->target_string) return;
 
-	if(!BrushEntity_ShouldUpdate(scene, entity)) return;
+	switch(entity->trigger.state) {
+		case TRIGGERSTATE_SEARCH:
+			if(!BrushEntity_ShouldUpdate(scene, entity)) break;
+			if(!Physics_TestCollisionEntity(scene, entity)) break;
 
-	if(!Physics_TestCollisionEntity(scene, entity)) {
-		return;
+			entity->next_think = scene->tick + entity->trigger.wait;
+			entity->trigger.state = TRIGGERSTATE_WAIT;
+			break;
+
+		case TRIGGERSTATE_WAIT:
+			if(scene->tick < entity->next_think) break;
+
+			switch(entity->type) {
+				case TRIGGER_ONCE:
+					Entity_Kill(entity);
+					// fallthrough
+				case TRIGGER_MULTIPLE:
+					entity->trigger.state = TRIGGERSTATE_RESET;
+					entity->next_think = scene->tick + entity->trigger.delay;
+					Helper_TriggerEntityWithName(scene, entity->target_string);
+					break;
+
+				case TRIGGER_COUNTER:
+					entity->trigger.state = TRIGGERSTATE_RESET;
+					entity->next_think = scene->tick + entity->trigger.delay;
+
+					if(entity->trigger.counter <= 1) {
+						Helper_TriggerEntityWithName(scene, entity->target_string);
+						Entity_Kill(entity);
+					} else {
+						entity->trigger.counter--;
+					}
+					break;
+
+
+				default:
+					break;
+			}
+			break;
+
+		case TRIGGERSTATE_RESET:
+			if(!BrushEntity_ShouldUpdate(scene, entity)) break;
+			if(Physics_TestCollisionEntity(scene, entity)) break;
+
+			entity->trigger.state = TRIGGERSTATE_SEARCH;
+			break;
 	}
-
-	printf("Hello, World!\n");
-	entity->type = ENTITY_NONE;
-
-	if(!entity->target_string) {
-		return;
-	}
-
-	Helper_TriggerEntityWithName(scene, entity->target_string);
 }
 
 static void Helper_TriggerEntityWithName(Scene *scene, StringArenaIndex name) {
+	if(!name) return;
+
 	Entity *entity;
 
 	Arena_ForEach(entity, scene->entities) {

@@ -41,7 +41,7 @@ static void Parser_ParseEntity(Scene *scene, const MapEntityDef *def) {
 
 	Parser_ParseDefaultValues(entity, &scene->map, def);
 
-	#define EXPAND_PARSE_DATA(str, data, macro) (macro(&scene->map, def, str, entity->data));
+	#define EXPAND_PARSE_DATA(str, data, macro) macro(&scene->map, def, str, entity->data);
 	#define EXPAND_AS_CASE(klassname, id, FOR_PARSING_TABLE) case id: { FOR_PARSING_TABLE(EXPAND_PARSE_DATA) } break;
 	switch(type) {
 		FOR_ENTITY_PARSE(EXPAND_AS_CASE)
