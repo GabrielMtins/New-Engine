@@ -16,11 +16,11 @@ void StringArena_Init(StringArena *arena) {
 	StringArena_Insert(arena, "NULL");
 }
 
-bool StringArena_Find(const StringArena *arena, const char *str, size_t *offset) {
+bool StringArena_Find(const StringArena *arena, const char *str, StringArenaIndex *offset) {
 	return StringArena_FindN(arena, str, strlen(str), offset);
 }
 
-bool StringArena_FindN(const StringArena *arena, const char *str, size_t len, size_t *offset) {
+bool StringArena_FindN(const StringArena *arena, const char *str, size_t len, StringArenaIndex *offset) {
 	const char *pos = arena->data;
 
 	size_t num_strings = arrlen(arena->lens);
@@ -30,7 +30,7 @@ bool StringArena_FindN(const StringArena *arena, const char *str, size_t len, si
 
 		if(current_len == len) {
 			if(memcmp(pos, str, len) == 0) {
-				*offset = (size_t) (pos - arena->data);
+				*offset = (StringArenaIndex) (pos - arena->data);
 				return true;
 			}
 		}
@@ -46,7 +46,7 @@ size_t StringArena_Insert(StringArena *arena, const char *str) {
 }
 
 size_t StringArena_InsertN(StringArena *arena, const char *str, size_t len) {
-	size_t offset;
+	StringArenaIndex offset;
 
 	if(StringArena_FindN(arena, str, len, &offset)) {
 		return offset;

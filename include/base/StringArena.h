@@ -21,15 +21,13 @@ typedef struct StringArena {
 	size_t *lens;
 } StringArena;
 
-// TODO: change everything to StringArenaIndex
-
 void StringArena_Init(StringArena *arena);
 
 void StringArena_Free(StringArena *arena);
 
-bool StringArena_Find(const StringArena *arena, const char *str, size_t *offset);
+bool StringArena_Find(const StringArena *arena, const char *str, StringArenaIndex *offset);
 
-bool StringArena_FindN(const StringArena *arena, const char *str, size_t len, size_t *offset);
+bool StringArena_FindN(const StringArena *arena, const char *str, size_t len, StringArenaIndex *offset);
 
 size_t StringArena_Insert(StringArena *arena, const char *str);
 
