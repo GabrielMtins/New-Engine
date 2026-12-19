@@ -4,7 +4,7 @@ static float Plane_Distance(vec4s plane, vec3s point);
 static bool Raytrace_Plane(vec4s plane, vec3s origin, vec3s dir, float *u);
 static bool Raytrace_Brush(const Map *map, size_t brush_index, vec3s origin, vec3s dir, float *u, size_t *triangle_index_start);
 
-bool Raytrace_Polyhedron(const Polyhedron *polyhedron, vec3s pos, vec3s origin, vec3s dir, float *u) {
+bool Raytrace_Polyhedron(const Polyhedron *polyhedron, vec3s origin, vec3s dir, float *u) {
 	bool found = false;
 
 	for(size_t i = 0; i < polyhedron->num_planes; i++) {
@@ -13,6 +13,8 @@ bool Raytrace_Polyhedron(const Polyhedron *polyhedron, vec3s pos, vec3s origin, 
 		if(!Raytrace_Plane(polyhedron->planes[i], origin, dir, &new_u)) {
 			continue;
 		}
+
+		vec3s pos = glms_vec3_add(origin, glms_vec3_scale(dir, new_u));
 
 		bool skip = false;
 
@@ -36,7 +38,7 @@ bool Raytrace_Polyhedron(const Polyhedron *polyhedron, vec3s pos, vec3s origin, 
 	return found;
 }
 
-bool Raytrace_AABB(const AABB *aabb, vec3s pos, vec3s origin, vec3s dir, float *u) {
+bool Raytrace_AABB(const AABB *aabb, vec3s origin, vec3s dir, float *u) {
 	vec3s aabb_min = aabb->position;
 	vec3s aabb_max = glms_vec3_add(aabb->position, aabb->size);
 
@@ -54,7 +56,7 @@ bool Raytrace_AABB(const AABB *aabb, vec3s pos, vec3s origin, vec3s dir, float *
 		.num_planes = 6
 	};
 
-	return Raytrace_Polyhedron(&polyhedron, pos, origin, dir, u);
+	return Raytrace_Polyhedron(&polyhedron, origin, dir, u);
 }
 
 bool Raytrace_MapModel(const Map *map, MapModelId id, vec3s origin, vec3s dir, float *u, size_t *triangle_index_start) {

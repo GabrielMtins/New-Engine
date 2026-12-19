@@ -18,6 +18,9 @@
 #define sfree(x) \
 	if(x) free(x)
 
+#define maxi(a, b) ((a) > (b) ? (a) : (b))
+#define mini(a, b) ((a) < (b) ? (a) : (b))
+
 typedef uint32_t index_t;
 typedef uint64_t Tick;
 

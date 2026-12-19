@@ -6,6 +6,7 @@
 #include "engine/Entity.h"
 #include "engine/RenderSystem.h"
 #include "engine/InputSystem.h"
+#include "engine/Decal.h"
 
 #include "base/Map.h"
 
@@ -20,10 +21,11 @@ typedef struct SceneVars {
 
 typedef struct Scene {
 	char map_filename[256]; // TODO
+
 	EntityArena entities;
 
+	Arena_Declare(Decal, decals, SCENE_MAX_DECALS);
 	Arena_Declare(EntityId, new_entities, SCENE_MAX_ENTITIES);
-	Arena_Declare(EntityId, query_result, SCENE_MAX_ENTITIES);
 
 	EntityId worldspawn_id;
 	EntityId player_id;
@@ -40,6 +42,12 @@ typedef struct Scene {
 	Map map;
 } Scene;
 
+typedef struct SceneRaytraceInfo {
+	EntityId entity_id;
+	vec3s intersection;
+	size_t triangle_index_start;
+} SceneRaytraceInfo;
+
 bool Scene_LoadMap(struct Game *game, const char *filename);
 
 void Scene_ConstructNewEntities(struct Game *game);
@@ -53,6 +61,10 @@ Entity * Scene_AddEntity(Scene *scene, EntityType type);
 Entity * Scene_GetEntity(Scene *scene, EntityId id);
 
 const char * Scene_GetString(const Scene *scene, StringArenaIndex id);
+
+bool Scene_Raytrace(const Scene *scene, vec3s position, vec3s dir, uint32_t mask, SceneRaytraceInfo *info);
+
+void Scene_AddDecalByRaytraceInfo(Scene *scene, SceneRaytraceInfo info); // TODO
 
 bool Scene_ParseEntities(Scene *scene);
 

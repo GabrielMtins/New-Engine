@@ -1,6 +1,8 @@
 #include "engine/Scene.h"
 #include "engine/Game.h"
 #include "engine/Physics.h"
+#include "base/Raytrace.h"
+#include "engine/Decal.h"
 
 static void Scene_SetDefaultVars(Scene *scene);
 static Entity * Scene_FindFreeEntity(Scene *scene);
@@ -92,6 +94,75 @@ Entity * Scene_GetEntity(Scene *scene, EntityId id) {
 
 const char * Scene_GetString(const Scene *scene, StringArenaIndex id) {
 	return StringArena_Get(&scene->map.string_arena, id);
+}
+
+bool Scene_Raytrace(const Scene *scene, vec3s origin, vec3s dir, uint32_t mask, SceneRaytraceInfo *info) {
+	assert(info);
+
+	bool found = false;
+	float u;
+	const Entity *entity;
+
+	Arena_ForEach(entity, scene->entities) {
+		if(!Entity_IsValid(entity)) continue;
+		if(!(mask & entity->hitbox.layer)) continue;
+
+		SceneRaytraceInfo new_info;
+		bool new_found = false;
+		float new_u;
+
+		switch(entity->hitbox.type) {
+			case HITBOX_AABB:
+				new_found = Raytrace_AABB(&entity->hitbox.aabb, origin, dir, &new_u);
+				break;
+
+			case HITBOX_MAP:
+				new_found = Raytrace_MapModel(
+						&scene->map,
+						entity->hitbox.map_model_id,
+						origin,
+						dir,
+						&new_u,
+						&new_info.triangle_index_start
+						);
+				break;
+
+			default:
+				break;
+		}
+
+		if(!new_found) continue;
+
+		if(!found || new_u < u) {
+			found = true;
+			*info = new_info;
+			u = new_u;
+		} 
+	}
+
+	if(found) {
+		info->intersection = glms_vec3_add(origin, glms_vec3_scale(dir, 0.98f));
+	}
+
+	return found;
+}
+
+void Scene_AddDecalByRaytraceInfo(Scene *scene, SceneRaytraceInfo info) {
+	Entity *parent = Scene_GetEntity(scene, info.entity_id);
+
+	if(parent->hitbox.type != HITBOX_MAP) return;
+
+	// TODO
+	Decal decal = Decal_Create(
+			parent,
+			info.intersection,
+			(vec2s) {{0.1f, 0.1f}},
+			Map_GetMapVertexForIndex(&scene->map, info.triangle_index_start).normal,
+			0,
+			0
+			);
+
+	scene->decals.data[(scene->decals.len++) % Arena_MaxSize(scene->decals)] = decal;
 }
 
 static void Scene_SetDefaultVars(Scene *scene) {

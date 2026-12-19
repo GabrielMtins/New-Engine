@@ -3,6 +3,8 @@
 #include "engine/DefaultEntities.h"
 
 bool Entity_IsValid(const Entity *entity) {
+	if(entity == NULL) return false;
+
 	return entity->type != ENTITY_NONE;
 }
 
