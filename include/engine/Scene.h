@@ -17,6 +17,12 @@ typedef struct SceneVars {
 	float full_max_speed;
 	float acceleration;
 	float air_acceleration;
+
+	struct {
+		SpriteBatchId id;
+		uint32_t cell;
+		vec2s size;
+	} bullet_decal;
 } SceneVars;
 
 typedef struct Scene {
@@ -24,7 +30,12 @@ typedef struct Scene {
 
 	EntityArena entities;
 
-	Arena_Declare(Decal, decals, SCENE_MAX_DECALS);
+	struct {
+		Decal data[SCENE_MAX_DECALS];
+		size_t len;
+		size_t next_pos;
+	} decals;
+
 	Arena_Declare(EntityId, new_entities, SCENE_MAX_ENTITIES);
 
 	EntityId worldspawn_id;
@@ -64,7 +75,7 @@ const char * Scene_GetString(const Scene *scene, StringArenaIndex id);
 
 bool Scene_Raytrace(const Scene *scene, vec3s position, vec3s dir, uint32_t mask, SceneRaytraceInfo *info);
 
-void Scene_AddDecalByRaytraceInfo(Scene *scene, SceneRaytraceInfo info); // TODO
+void Scene_AddDecalByRaytraceInfo(Scene *scene, SceneRaytraceInfo info);
 
 bool Scene_ParseEntities(Scene *scene);
 

@@ -23,6 +23,7 @@ enum InputId {
 	INPUT_BACK,
 	INPUT_LEFT,
 	INPUT_RIGHT,
+	INPUT_FIRE,
 };
 
 #endif

@@ -53,6 +53,8 @@ void ResourcesGL_SetTextureRGBAData(GLuint texture, const void *data, size_t wid
 
 void ResourcesGL_SetTextureModeNearest(GLuint texture);
 
+void ResourcesGL_SetTextureModeLinear(GLuint texture);
+
 GLuint ResourcesGL_CompileShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src);
 
 void ResourcesGL_Destroy(ResourcesGL *resources);

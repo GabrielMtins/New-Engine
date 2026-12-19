@@ -40,14 +40,12 @@ bool Game_Init(Game *game) {
 
 	Model_Load(model, &game->resources, "cube.mdl");
 
-	SpriteBatch_Load(&ResourcesGL_GetAvail(&game->resources, sprite_batches), &game->resources, "tilemap.png", 16, 16);
+	SpriteBatch_Load(&ResourcesGL_GetAvail(&game->resources, sprite_batches), &game->resources, "decal.png", 64, 64);
+	ResourcesGL_SetTextureModeLinear(Arena_Back(game->resources.sprite_batches).texture);
 
 	InputSystem_AddInputKey(&game->scene.input_system, INPUT_FORWARD, SDL_SCANCODE_W);
-
-	Entity *other = &Arena_Front(game->scene.entities);
-
-	other->hitbox.layer = 1;
-	other->hitbox.mask = 1;
+	InputSystem_AddInputKey(&game->scene.input_system, INPUT_FIRE, SDL_SCANCODE_J);
+	//InputSystem_AddInputMouse(&game->scene.input_system, INPUT_FIRE, SDL_BUTTON_LEFT);
 
 	return true;
 }
@@ -59,7 +57,7 @@ void Game_Loop(Game *game) {
 
 	game->running = ContextSDL_PollEvents(&game->ctx);
 
-	InputSystem_Update(&game->scene.input_system, &game->ctx);
+	InputSystem_UpdateByEvents(&game->scene.input_system, &game->ctx);
 	Scene_ConstructNewEntities(game);
 	Scene_Update(&game->scene, dt);
 

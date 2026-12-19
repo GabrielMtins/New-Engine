@@ -8,7 +8,7 @@ int RenderObject_Compare(const void *a, const void *b) {
 	const RenderObject *o1 = a;
 	const RenderObject *o2 = b;
 
-	return (int) o1->type - (int) o2->type;
+	return ((int) o1->type) - ((int) o2->type);
 }
 
 void RenderSystem_AddRenderObject(RenderSystem *system, const RenderObject *obj) {

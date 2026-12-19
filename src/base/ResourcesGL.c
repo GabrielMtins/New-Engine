@@ -158,6 +158,13 @@ void ResourcesGL_SetTextureModeNearest(GLuint texture) {
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 }
 
+void ResourcesGL_SetTextureModeLinear(GLuint texture) {
+	glBindTexture(GL_TEXTURE_2D, texture);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+}
+
 GLuint ResourcesGL_CompileShaderProgram(ResourcesGL *resources, const char *vertex_src, const char *frag_src) {
 	assert(!Arena_IsFull(resources->shaders));
 

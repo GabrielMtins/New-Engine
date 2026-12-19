@@ -49,6 +49,9 @@ bool Renderer_Init(Renderer *renderer, ResourcesGL *resources, const Map *map) {
 	renderer->map = map;
 	renderer->resources = resources;
 
+	glEnable(GL_BLEND);  
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 	return success;
 }
 
@@ -241,6 +244,8 @@ static bool Renderer_InitSprite2DShader(BaseShaderConfig *cfg, ResourcesGL *reso
 }
 
 static void Renderer_BeginRenderingModel(const Renderer *renderer, float lerp) {
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_CULL_FACE);
 	glUseProgram(renderer->model_shader.id);
 
 	glUniformMat4s(renderer->model_shader.u_view, renderer->view3d);
@@ -253,6 +258,8 @@ static void Renderer_BeginRenderingModel(const Renderer *renderer, float lerp) {
 }
 
 static void Renderer_BeginRenderingMap(const Renderer *renderer, float lerp) {
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_CULL_FACE);
 	glUseProgram(renderer->map_shader.id);
 
 	glUniformMat4s(renderer->map_shader.u_view, renderer->view3d);
@@ -273,6 +280,7 @@ static void Renderer_BeginRenderingMap(const Renderer *renderer, float lerp) {
 }
 
 static void Renderer_BeginRenderingSprite3D(const Renderer *renderer, float lerp) {
+	glEnable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
 	glUseProgram(renderer->sprite3d_shader.id);
 	glUniform1i(renderer->sprite3d_shader.u_diffuse, 0);
@@ -286,6 +294,7 @@ static void Renderer_BeginRenderingSprite3D(const Renderer *renderer, float lerp
 }
 
 static void Renderer_BeginRenderingSprite2D(const Renderer *renderer, float lerp) {
+	glDisable(GL_CULL_FACE);
 	glDisable(GL_DEPTH_TEST);
 	glUseProgram(renderer->sprite2d_shader.id);
 	glUniform1i(renderer->sprite2d_shader.u_diffuse, 0);

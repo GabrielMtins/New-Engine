@@ -18,8 +18,9 @@ void Player_Create(Game *game, Entity *entity) {
 	};
 
 	entity->hitbox.type = HITBOX_AABB;
-	entity->hitbox.layer = 1;
-	entity->hitbox.mask = 1;
+	entity->hitbox.layer |= COLLISION_PLAYER;
+	entity->hitbox.layer |= COLLISION_TRIGGERABLE;
+	entity->hitbox.mask |= COLLISION_WORLD;
 
 	entity->render_obj.type = RENDEROBJECT_MODEL;
 	entity->render_obj.res_model.id = 0;
@@ -117,6 +118,7 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 
 	scene->render_system.camera.rotations = entity->player.view_rotations;
 
+	/*
 	for(int i = 0; i < 16; i++) {
 		RenderObject obj = {
 			.type = RENDEROBJECT_SPRITE2D,
@@ -131,8 +133,9 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 
 		RenderSystem_AddRenderObject(&scene->render_system, &obj);
 	}
+	*/
 
-	{
+	if(InputSystem_GetKeyDown(&scene->input_system, INPUT_FIRE)) {
 		const vec3s origin = glms_vec3_add(entity->position, (vec3s){{0.25f, 0.7185f, 0.25f}});
 		const vec3s dir = glms_vec3_rotate(glms_vec3_rotate(
 				(vec3s) {{0.0f, 0.0f, -1.0f}},
@@ -140,51 +143,9 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 				(vec3s) {{1.0f, 0.0f, 0.0f}}
 				), entity->player.view_rotations.y, (vec3s) {{0.0f, 1.0f, 0.0f}});
 
-		float u;
-		size_t triangle_index;
-		if(Raytrace_MapModel(&scene->map, 0, origin, dir, &u, &triangle_index)) {
-			vec3s intersection = glms_vec3_add(origin, glms_vec3_scale(dir, u * 0.98f));
-
-			static RenderObject obj = {
-				.type = RENDEROBJECT_SPRITE3D,
-				.sprite3d = (Sprite3DRenderObject) {
-					.id = 0,
-					.cell = 0,
-					//.color = Map_GetLightmapColorForPoint(&scene->map, intersection, triangle_index),
-					.size = {{0.1f, 0.1f}},
-				},
-			};
-
-			obj.sprite3d.color = Map_GetLightmapColorForPoint(&scene->map, intersection, triangle_index);
-
-
-			mat4s m = glms_mat4_identity();
-			m = glms_translate(m, intersection);
-			m = glms_scale_uni(m, 0.1f);
-			m = glms_translate_y(m, -0.5f);
-
-			obj.model_matrix = m;
-			//obj.old_model_matrix = obj.model_matrix;
-
-			RenderSystem_AddRenderObject(&scene->render_system, &obj);
+		SceneRaytraceInfo info;
+		if(Scene_Raytrace(scene, origin, dir, COLLISION_WORLD, &info)) {
+			Scene_AddDecalByRaytraceInfo(scene, info);
 		}
-		/*
-		RenderObject obj = {
-			.type = RENDEROBJECT_SPRITE3D,
-			.sprite3d = (Sprite3DRenderObject) {
-				.id = 0,
-				.cell = 0,
-				.color = {{1.0f, 1.0f, 1.0f}},
-				.size = {{0.1f, 0.1f}},
-			},
-		};
-
-		mat4s m = glms_mat4_identity();
-
-		obj.model_matrix = glms_mat4_identity();
-		obj.old_model_matrix = obj.model_matrix;
-
-		RenderSystem_AddRenderObject(&scene->render_system, &obj);
-		*/
 	}
 }

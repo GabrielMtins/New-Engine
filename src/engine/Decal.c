@@ -15,7 +15,7 @@ Decal Decal_Create(Entity *parent, vec3s position, vec2s size, vec3s normal, Spr
 
 	vec3s base_pos = glms_vec3_sub(position, parent->position);
 
-	decal.base_matrix = Decal_GetBaseMatrix(base_pos, size, normal);
+	decal.base_matrix = Decal_GetBaseMatrix(base_pos, size, glms_vec3_normalize(normal));
 
 	return decal;
 }
@@ -39,10 +39,10 @@ static mat4s Decal_GetBaseMatrix(vec3s position, vec2s size, vec3s normal) {
 	mat4s transform = glms_mat4_identity();
 
 	float plane_angle = atan2f(normal.x, normal.z);
-	float y_angle = acosf(normal.y);
+	float y_angle = asinf(normal.y);
 
 	transform = glms_translate(transform, position);
-	transform = glms_rotate_x(transform, y_angle);
+	transform = glms_rotate_x(transform, -y_angle);
 	transform = glms_rotate_y(transform, plane_angle);
 	transform = glms_scale(transform, (vec3s) {{size.x, size.y, 1.0f}});
 	transform = glms_translate_y(transform, -0.5f);

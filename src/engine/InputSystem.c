@@ -16,8 +16,7 @@ void InputSystem_AddInputMouse(InputSystem *system, uint32_t id, uint32_t key) {
 	InputSystem_AddInput(system, id, key, INPUTTYPE_MOUSE);
 }
 
-void InputSystem_Update(InputSystem *system, ContextSDL *ctx) {
-	system->old_input_state = system->input_state;
+void InputSystem_UpdateByEvents(InputSystem *system, ContextSDL *ctx) {
 	system->mouse_motion = ctx->mouse_motion;
 	system->window_size = (vec2s){{ctx->dimensions.x, ctx->dimensions.y}};
 	SDL_GetMouseState(&system->mouse_position.x, &system->mouse_position.y);
@@ -27,16 +26,21 @@ void InputSystem_Update(InputSystem *system, ContextSDL *ctx) {
 	}
 }
 
+void InputSystem_UpdateState(InputSystem *system) {
+	system->old_input_state = system->input_state;
+	system->input_state = system->new_input_state;
+}
+
 bool InputSystem_GetKey(InputSystem *system, uint32_t id) {
 	return (system->input_state & (1 << id));
 }
 
 bool InputSystem_GetKeyDown(InputSystem *system, uint32_t id) {
-	return (system->input_state & (1 << id)) & ~(system->old_input_state & (1 << id));
+	return (system->input_state & (1 << id)) && !(system->old_input_state & (1 << id));
 }
 
 bool InputSystem_GetKeyUp(InputSystem *system, uint32_t id) {
-	return ~(system->input_state & (1 << id)) & (system->old_input_state & (1 << id));
+	return !(system->input_state & (1 << id)) && (system->old_input_state & (1 << id));
 }
 
 static void InputSystem_UpdateKey(InputSystem *system, uint32_t id) {
@@ -58,9 +62,9 @@ static void InputSystem_UpdateKey(InputSystem *system, uint32_t id) {
 			break;
 	}
 
-	system->input_state &= ~(1 << id);
+	system->new_input_state &= ~(1 << id);
 
 	if(down) {
-		system->input_state |= (1 << id);
+		system->new_input_state |= (1 << id);
 	}
 }

@@ -18,6 +18,12 @@ typedef struct EntityId {
 #include "config/EntityDef.h"
 #include "engine/DefaultEntities.h"
 
+typedef enum CollisionLayer {
+	COLLISION_WORLD = 1 << 0,
+	COLLISION_PLAYER = 1 << 1,
+	COLLISION_TRIGGERABLE = 1 << 2,
+} CollisionLayer;
+
 typedef enum HitboxType {
 	HITBOX_NONE = 0,
 	HITBOX_AABB,

@@ -23,6 +23,8 @@ void Worldspawn_Create(Game *game, Entity *entity) {
 
 	entity->render_obj.type = RENDEROBJECT_MAP;
 	entity->render_obj.map_model_id = 0;
+
+	entity->hitbox.layer |= COLLISION_WORLD;
 }
 
 // ======== TRIGGER =========
@@ -33,7 +35,7 @@ void Trigger_Create(Game *game, Entity *entity) {
 	(void) game;
 
 	entity->hitbox.type = HITBOX_MAP;
-	entity->hitbox.mask = 1;
+	entity->hitbox.mask = COLLISION_TRIGGERABLE;
 	entity->render_obj.type = RENDEROBJECT_MAP;
 }
 
@@ -72,7 +74,7 @@ void FuncDoor_Create(Game *game, Entity *entity) {
 	(void) game;
 	entity->hitbox.type = HITBOX_MAP;
 	entity->render_obj.type = RENDEROBJECT_MAP;
-	entity->hitbox.layer = 1;
+	entity->hitbox.layer |= COLLISION_WORLD;
 
 	entity->func.door.position_close = entity->position;
 	entity->func.door.time = glms_vec3_norm(entity->func.door.movement) / entity->func.door.speed;

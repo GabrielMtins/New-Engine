@@ -39,21 +39,29 @@ void Scene_ConstructNewEntities(struct Game *game) {
 }
 
 void Scene_Update(Scene *scene, float dt) {
-	Entity *entity;
 	bool add_entities_to_render = false;
 
 	scene->physics_time += dt;
 
 	while(scene->physics_time >= PHYSICS_DELTA_TIME) {
+		InputSystem_UpdateState(&scene->input_system);
 		RenderSystem_Clear(&scene->render_system);
 
 		scene->render_system.old_camera = scene->render_system.camera;
+
+		Entity *entity;
 
 		Arena_ForEach(entity, scene->entities) {
 			Entity_Update(scene, entity, PHYSICS_DELTA_TIME);
 		}
 
 		Physics_MoveEntities(scene, PHYSICS_DELTA_TIME);
+
+		Decal *decal;
+	
+		Arena_ForEach(decal, scene->decals) {
+			Decal_UpdatePosition(scene, decal);
+		}
 
 		scene->physics_time -= PHYSICS_DELTA_TIME;
 		scene->tick += 1000 / PHYSICS_TICK_RATE;
@@ -62,6 +70,13 @@ void Scene_Update(Scene *scene, float dt) {
 	}
 
 	if(add_entities_to_render) {
+		Decal *decal;
+
+		Arena_ForEach(decal, scene->decals) {
+			if(!Scene_GetEntity(scene, decal->parent)) continue;
+			RenderSystem_AddRenderObject(&scene->render_system, &decal->render_obj);
+		}
+
 		RenderSystem_AddEntityObjects(&scene->render_system, &scene->entities);
 	}
 }
@@ -107,7 +122,10 @@ bool Scene_Raytrace(const Scene *scene, vec3s origin, vec3s dir, uint32_t mask, 
 		if(!Entity_IsValid(entity)) continue;
 		if(!(mask & entity->hitbox.layer)) continue;
 
-		SceneRaytraceInfo new_info;
+		SceneRaytraceInfo new_info = {
+			.entity_id = entity->id,
+		};
+
 		bool new_found = false;
 		float new_u;
 
@@ -120,7 +138,7 @@ bool Scene_Raytrace(const Scene *scene, vec3s origin, vec3s dir, uint32_t mask, 
 				new_found = Raytrace_MapModel(
 						&scene->map,
 						entity->hitbox.map_model_id,
-						origin,
+						glms_vec3_sub(origin, entity->position),
 						dir,
 						&new_u,
 						&new_info.triangle_index_start
@@ -141,7 +159,7 @@ bool Scene_Raytrace(const Scene *scene, vec3s origin, vec3s dir, uint32_t mask, 
 	}
 
 	if(found) {
-		info->intersection = glms_vec3_add(origin, glms_vec3_scale(dir, 0.98f));
+		info->intersection = glms_vec3_add(origin, glms_vec3_scale(dir, u * 0.99f));
 	}
 
 	return found;
@@ -150,19 +168,29 @@ bool Scene_Raytrace(const Scene *scene, vec3s origin, vec3s dir, uint32_t mask, 
 void Scene_AddDecalByRaytraceInfo(Scene *scene, SceneRaytraceInfo info) {
 	Entity *parent = Scene_GetEntity(scene, info.entity_id);
 
+	if(parent == NULL) return;
 	if(parent->hitbox.type != HITBOX_MAP) return;
 
-	// TODO
 	Decal decal = Decal_Create(
 			parent,
 			info.intersection,
-			(vec2s) {{0.1f, 0.1f}},
+			scene->scene_vars.bullet_decal.size,
 			Map_GetMapVertexForIndex(&scene->map, info.triangle_index_start).normal,
-			0,
-			0
+			scene->scene_vars.bullet_decal.id,
+			scene->scene_vars.bullet_decal.cell
 			);
 
-	scene->decals.data[(scene->decals.len++) % Arena_MaxSize(scene->decals)] = decal;
+	decal.render_obj.sprite3d.color = Map_GetLightmapColorForPoint(
+			&scene->map,
+			glms_vec3_sub(info.intersection, parent->position),
+			info.triangle_index_start
+			);
+
+	scene->decals.data[(scene->decals.next_pos++) % Arena_MaxSize(scene->decals)] = decal;
+
+	if(scene->decals.len < Arena_MaxSize(scene->decals)) {
+		scene->decals.len++;
+	}
 }
 
 static void Scene_SetDefaultVars(Scene *scene) {
@@ -173,6 +201,7 @@ static void Scene_SetDefaultVars(Scene *scene) {
 		.acceleration = 200.0f,
 		.friction = 20,
 		.gravity = {{0.0f, -12.0f, 0.0f}},
+		.bullet_decal.size = {{0.1f, 0.1f}},
 	};
 }
 
@@ -189,9 +218,7 @@ static Entity * Scene_FindFreeEntity(Scene *scene) {
 	}
 
 	if(!avail) {
-		Arena_PushUnitialized(scene->entities);
-
-		avail = &Arena_Back(scene->entities);
+		avail = &Arena_PushUnitialized(scene->entities);
 		avail->id.index = Arena_Size(scene->entities) - 1;
 	}
 

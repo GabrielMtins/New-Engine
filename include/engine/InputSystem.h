@@ -13,6 +13,7 @@ typedef enum InputType {
 typedef struct InputSystem {
 	uint32_t old_input_state;
 	uint32_t input_state;
+	uint32_t new_input_state;
 
 	uint32_t input_to_keys[INPUTSYSTEM_MAX_INPUTS];
 	InputType input_type[INPUTSYSTEM_MAX_INPUTS];
@@ -29,7 +30,9 @@ void InputSystem_AddInputKey(InputSystem *system, uint32_t id, uint32_t key);
 
 void InputSystem_AddInputMouse(InputSystem *system, uint32_t id, uint32_t key);
 
-void InputSystem_Update(InputSystem *system, ContextSDL *ctx);
+void InputSystem_UpdateByEvents(InputSystem *system, ContextSDL *ctx);
+
+void InputSystem_UpdateState(InputSystem *system);
 
 bool InputSystem_GetKey(InputSystem *system, uint32_t id);
 
