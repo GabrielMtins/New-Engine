@@ -44,7 +44,7 @@ void Scene_Update(Scene *scene, float dt) {
 	scene->physics_time += dt;
 
 	while(scene->physics_time >= PHYSICS_DELTA_TIME) {
-		InputSystem_UpdateState(&scene->input_system);
+		Input_UpdateState();
 		RenderSystem_Clear(&scene->render_system);
 
 		scene->render_system.old_camera = scene->render_system.camera;

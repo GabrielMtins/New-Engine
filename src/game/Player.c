@@ -78,7 +78,7 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 
 	vec3s wish_dir = GLMS_VEC3_ZERO;
 
-	if(InputSystem_GetKey(&scene->input_system, INPUT_FORWARD)) {
+	if(Input_GetKey(INPUT_FORWARD)) {
 		wish_dir.z += -1.0f;
 	}
 
@@ -110,8 +110,8 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 
 	Movement_ApplyMovement(scene, entity, wish_dir, jumped, dt);
 
-	entity->player.view_rotations.x -= scene->input_system.mouse_motion.y * dt * 250.0f;
-	entity->player.view_rotations.y -= scene->input_system.mouse_motion.x * dt * 250.0f;
+	entity->player.view_rotations.x -= Input_GetMouseMotion().y * dt * 250.0f;
+	entity->player.view_rotations.y -= Input_GetMouseMotion().x * dt * 250.0f;
 
 	scene->render_system.camera.position = AABB_GetCenter(&entity->hitbox.aabb);
 	scene->render_system.camera.position.y = entity->hitbox.aabb.position.y + 0.7185f;
@@ -135,7 +135,7 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 	}
 	*/
 
-	if(InputSystem_GetKeyDown(&scene->input_system, INPUT_FIRE)) {
+	if(Input_GetKeyDown(INPUT_FIRE)) {
 		const vec3s origin = glms_vec3_add(entity->position, (vec3s){{0.25f, 0.7185f, 0.25f}});
 		const vec3s dir = glms_vec3_rotate(glms_vec3_rotate(
 				(vec3s) {{0.0f, 0.0f, -1.0f}},
@@ -144,6 +144,7 @@ void Player_Update(Scene *scene, Entity *entity, float dt) {
 				), entity->player.view_rotations.y, (vec3s) {{0.0f, 1.0f, 0.0f}});
 
 		SceneRaytraceInfo info;
+
 		if(Scene_Raytrace(scene, origin, dir, COLLISION_WORLD, &info)) {
 			Scene_AddDecalByRaytraceInfo(scene, info);
 		}

@@ -42,7 +42,6 @@ typedef struct Scene {
 	EntityId player_id;
 
 	RenderSystem render_system;
-	InputSystem input_system;
 
 	SceneVars scene_vars;
 

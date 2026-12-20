@@ -10,34 +10,22 @@ typedef enum InputType {
 	INPUTTYPE_MOUSE,
 } InputType;
 
-typedef struct InputSystem {
-	uint32_t old_input_state;
-	uint32_t input_state;
-	uint32_t new_input_state;
+void Input_AddInput(uint32_t id, uint32_t key, InputType type);
 
-	uint32_t input_to_keys[INPUTSYSTEM_MAX_INPUTS];
-	InputType input_type[INPUTSYSTEM_MAX_INPUTS];
+void Input_AddInputKey(uint32_t id, uint32_t key);
 
-	vec2s mouse_motion;
-	vec2s mouse_position;
-	vec2s window_size;
-} InputSystem;
+void Input_AddInputMouse(uint32_t id, uint32_t key);
 
+void Input_UpdateByEvents(ContextSDL *ctx);
 
-void InputSystem_AddInput(InputSystem *system, uint32_t id, uint32_t key, InputType type);
+void Input_UpdateState(void);
 
-void InputSystem_AddInputKey(InputSystem *system, uint32_t id, uint32_t key);
+bool Input_GetKey(uint32_t id);
 
-void InputSystem_AddInputMouse(InputSystem *system, uint32_t id, uint32_t key);
+bool Input_GetKeyDown(uint32_t id);
 
-void InputSystem_UpdateByEvents(InputSystem *system, ContextSDL *ctx);
+bool Input_GetKeyUp(uint32_t id);
 
-void InputSystem_UpdateState(InputSystem *system);
-
-bool InputSystem_GetKey(InputSystem *system, uint32_t id);
-
-bool InputSystem_GetKeyDown(InputSystem *system, uint32_t id);
-
-bool InputSystem_GetKeyUp(InputSystem *system, uint32_t id);
+vec2s Input_GetMouseMotion(void);
 
 #endif
