@@ -196,6 +196,7 @@ void Scene_AddDecalByRaytraceInfo(Scene *scene, SceneRaytraceInfo info) {
 static void Scene_SetDefaultVars(Scene *scene) {
 	scene->scene_vars = (SceneVars) {
 		.max_speed = 4.0f,
+		.max_air_speed = 3.0f,
 		.full_max_speed = 6.0f,
 		.air_acceleration = 10.0f,
 		.acceleration = 200.0f,

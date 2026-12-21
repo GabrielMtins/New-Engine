@@ -15,8 +15,11 @@ typedef struct Model {
 	GLuint vbo;
 	GLuint texture;
 
-	size_t num_vertices;
+	size_t total_vertices;
 	size_t num_frames;
+
+	Arena_Declare(uint32_t, frame_vertex_start, MODEL_MAX_FRAMES);
+	Arena_Declare(uint32_t, frame_num_vertices, MODEL_MAX_FRAMES);
 } Model;
 
 typedef struct SpriteBatch {

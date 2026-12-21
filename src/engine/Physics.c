@@ -169,6 +169,8 @@ vec3s Physics_Accelerate(vec3s velocity, vec3s wish_dir, float acceleration, flo
 	float max_add_speed = max_speed - speed;
 	float add_speed = acceleration * dt;
 
+	if(max_add_speed < 0.0f) max_add_speed = 0.0f;
+
 	if(add_speed > max_add_speed) add_speed = max_add_speed;
 
 	return glms_vec3_add(

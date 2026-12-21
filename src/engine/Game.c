@@ -38,7 +38,7 @@ bool Game_Init(Game *game) {
 
 	Model *model = &ResourcesGL_GetAvail(&game->resources, models);
 
-	Model_Load(model, &game->resources, "cube.mdl");
+	Model_Load(model, &game->resources, "teste.mdl");
 
 	SpriteBatch_Load(&ResourcesGL_GetAvail(&game->resources, sprite_batches), &game->resources, "decal.png", 64, 64);
 	ResourcesGL_SetTextureModeLinear(Arena_Back(game->resources.sprite_batches).texture);

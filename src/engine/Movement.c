@@ -45,7 +45,7 @@ void Movement_ApplyMovement(const Scene *scene, Entity *entity, vec3s wish_dir, 
 				entity->velocity,
 				wish_dir,
 				scene->scene_vars.air_acceleration,
-				scene->scene_vars.max_speed,
+				scene->scene_vars.max_air_speed,
 				dt
 				);
 

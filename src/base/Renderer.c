@@ -344,8 +344,8 @@ static void Renderer_RenderModelObject(const Renderer *renderer, const RenderObj
 	glBindVertexArray(model->vao);
 	glDrawArrays(
 			GL_TRIANGLES,
-			object->res_model.frame * model->num_vertices,
-			model->num_vertices
+			Arena_Get(model->frame_vertex_start, object->res_model.frame),
+			Arena_Get(model->frame_num_vertices, object->res_model.frame)
 			);
 }
 

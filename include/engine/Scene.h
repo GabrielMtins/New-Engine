@@ -14,6 +14,7 @@ typedef struct SceneVars {
 	vec3s gravity;
 	float friction;
 	float max_speed;
+	float max_air_speed;
 	float full_max_speed;
 	float acceleration;
 	float air_acceleration;

@@ -1,23 +1,31 @@
 #include "base/Model.h"
 
-#define Model_GetVerticesByteSize(model) ((model).num_vertices * (model).num_frames * sizeof(ModelVertex))
-#define Header_GetVerticesByteSize(header) ((header).num_vertices * (header).num_frames * sizeof(ModelVertex))
+#define Model_GetVerticesByteSize(model) ((model).total_vertices * sizeof(ModelVertex))
+#define Header_GetVerticesByteSize(header) ((header).frame_num_vertices * (header).num_frames * sizeof(ModelVertex))
 
 typedef struct ModelHeader {
 	char magic[4];
-	uint32_t num_vertices;
 	uint32_t num_frames;
 	uint32_t texture_size;
 } ModelHeader;
 
-static bool Model_CheckFileSize(fs_file *file, ModelHeader *header);
+static void Model_ComputeTotalVertices(Model *model);
+static bool Model_CheckMinimalFileSize(fs_file *file, const ModelHeader *header);
 static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data);
 
-static bool Model_CheckFileSize(fs_file *file, ModelHeader *header) {
-	size_t expected_size = 
+static void Model_ComputeTotalVertices(Model *model) {
+	model->total_vertices = 0;
+	const uint32_t *i;
+
+	Arena_ForEach(i, model->frame_num_vertices) {
+		model->total_vertices += *i;
+	}
+}
+
+static bool Model_CheckMinimalFileSize(fs_file *file, const ModelHeader *header) {
+	size_t expected_minimal_file_size =
 		sizeof(*header) +
-		Header_GetVerticesByteSize(*header) +
-		header->texture_size;
+		header->num_frames * (sizeof(uint32_t) + sizeof(uint32_t));
 
 	fs_file_info info;
 
@@ -25,7 +33,7 @@ static bool Model_CheckFileSize(fs_file *file, ModelHeader *header) {
 		return false;
 	}
 
-	return info.size == expected_size;
+	return info.size > expected_minimal_file_size;
 }
 
 static void Model_CreateGLBuffers(Model *model, ResourcesGL *resources, const char *data) {
@@ -75,17 +83,28 @@ bool Model_Load(Model *model, ResourcesGL *resources, const char *filename) {
 		return false;
 	}
 
-	if(!Model_CheckFileSize(file, &header)) {
+	if(!Model_CheckMinimalFileSize(file, &header)) {
 		Log_Error("[Model] File size is wrong.\n");
+		fs_file_close(file);
+		return false;
 	}
 
-	model->num_vertices = header.num_vertices;
 	model->num_frames = header.num_frames;
+
+	Arena_CleanReadFromFile(file, model->frame_vertex_start, header.num_frames);
+	Arena_CleanReadFromFile(file, model->frame_num_vertices, header.num_frames);
+
+	Model_ComputeTotalVertices(model);
 
 	void *vertices_data = malloc(Model_GetVerticesByteSize(*model));
 	assert(vertices_data);
 
-	fs_file_read(file, vertices_data, Model_GetVerticesByteSize(*model), NULL);
+	if(fs_file_read(file, vertices_data, Model_GetVerticesByteSize(*model), NULL) != FS_SUCCESS) {
+		Log_Error("[Model] Failed to read vertex data.\n");
+		free(vertices_data);
+		fs_file_close(file);
+		return false;
+	}
 
 	Model_CreateGLBuffers(model, resources, vertices_data);
 	free(vertices_data);
@@ -93,7 +112,12 @@ bool Model_Load(Model *model, ResourcesGL *resources, const char *filename) {
 	void *texture_data = malloc(header.texture_size);
 	assert(texture_data);
 
-	fs_file_read(file, texture_data, header.texture_size, NULL);
+	if(fs_file_read(file, texture_data, header.texture_size, NULL) != FS_SUCCESS) {
+		Log_Error("[Model] Failed to load texture data.\n");
+		free(texture_data);
+		fs_file_close(file);
+		return false;
+	}
 
 	if(!ResourcesGL_LoadTextureFromMem(model->texture, texture_data, header.texture_size)) {
 		Log_Error("[Model] Failed to load texture.\n");
